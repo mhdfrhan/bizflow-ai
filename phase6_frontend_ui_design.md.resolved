@@ -1,0 +1,424 @@
+# PHASE 6 — FRONTEND & UI DESIGN
+## BizFlow AI: AI-Based Business Process Analyzer for UMKM
+
+---
+
+## 1. STRUKTUR HALAMAN
+
+### 1.1 Sitemap
+
+```
+BizFlow AI
+├── Public Pages
+│   ├── / (Landing Page)
+│   ├── /login
+│   ├── /register
+│   └── /forgot-password
+│
+├── User Dashboard (Protected)
+│   ├── /dashboard (Overview)
+│   ├── /profile
+│   │   ├── /profile/account
+│   │   └── /profile/business
+│   ├── /process-input
+│   │   ├── /process-input/new
+│   │   ├── /process-input/:id
+│   │   └── /process-input/:id/edit
+│   ├── /analysis
+│   │   ├── /analysis/:id (Result Detail)
+│   │   └── /analysis/history
+│   └── /settings
+│
+└── Admin Dashboard (Protected + Admin Only)
+    ├── /admin
+    ├── /admin/users
+    └── /admin/analytics
+```
+
+### 1.2 Deskripsi Halaman
+
+| Halaman | Fungsi |
+|---------|--------|
+| **Landing Page** | Hero, fitur, cara kerja, CTA register |
+| **Login/Register** | Authentication forms |
+| **Dashboard** | Overview skor, quick actions, recent analysis |
+| **Business Profile** | Setup/edit profil bisnis UMKM |
+| **Process Input** | Form input data proses bisnis (wizard multi-step) |
+| **Analysis Result** | Visualisasi hasil analisis AI, rekomendasi |
+| **Analysis History** | Daftar riwayat analisis dengan trend |
+
+---
+
+## 2. USER FLOW
+
+### 2.1 Flow Utama: Analisis Bisnis
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    MAIN USER FLOW                               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   [Landing] → [Register] → [Setup Business Profile]            │
+│                                    │                            │
+│                                    ▼                            │
+│   ┌─────────────────────────────────────────────────────────┐  │
+│   │                    DASHBOARD                            │  │
+│   │   • Overview Score (jika ada)                          │  │
+│   │   • Quick Actions                                       │  │
+│   │   • Recent Analyses                                     │  │
+│   └────────────────────┬────────────────────────────────────┘  │
+│                        │                                        │
+│                        ▼                                        │
+│   ┌─────────────────────────────────────────────────────────┐  │
+│   │              PROCESS INPUT (Wizard)                     │  │
+│   │                                                         │  │
+│   │   Step 1: Period Selection                             │  │
+│   │   Step 2: Financial Data                               │  │
+│   │   Step 3: Operational Data                             │  │
+│   │   Step 4: Sales Data                                   │  │
+│   │   Step 5: Inventory Data                               │  │
+│   │   Step 6: Review & Submit                              │  │
+│   └────────────────────┬────────────────────────────────────┘  │
+│                        │                                        │
+│                        ▼                                        │
+│   ┌─────────────────────────────────────────────────────────┐  │
+│   │              AI PROCESSING                              │  │
+│   │   (Loading state dengan progress)                       │  │
+│   └────────────────────┬────────────────────────────────────┘  │
+│                        │                                        │
+│                        ▼                                        │
+│   ┌─────────────────────────────────────────────────────────┐  │
+│   │              ANALYSIS RESULT                            │  │
+│   │                                                         │  │
+│   │   • Health Score (gauge)                               │  │
+│   │   • Category Breakdown (radar chart)                   │  │
+│   │   • Identified Issues                                   │  │
+│   │   • Recommendations (actionable list)                  │  │
+│   │   • Download Report                                     │  │
+│   └─────────────────────────────────────────────────────────┘  │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. VISUAL STYLE & DESIGN SYSTEM
+
+### 3.1 Color Palette
+
+```css
+:root {
+  /* Primary Colors */
+  --primary-900: #0F2942;  /* Deep Blue - darkest */
+  --primary-800: #1E3A5F;  /* Deep Blue - main */
+  --primary-700: #2D4A6F;
+  --primary-600: #3D5A7F;
+  --primary-500: #4D6A8F;
+  
+  /* Accent Colors (Teal) */
+  --accent-700: #0F766E;   /* Teal - dark */
+  --accent-600: #14B8A6;   /* Teal - main */
+  --accent-500: #2DD4BF;   /* Teal - light */
+  --accent-400: #5EEAD4;   /* Mint */
+  --accent-300: #99F6E4;   /* Light Mint */
+  
+  /* Neutral Colors */
+  --gray-900: #111827;
+  --gray-800: #1F2937;
+  --gray-700: #374151;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #9CA3AF;
+  --gray-300: #D1D5DB;
+  --gray-200: #E5E7EB;
+  --gray-100: #F3F4F6;
+  --gray-50: #F9FAFB;
+  
+  /* Semantic Colors */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+  
+  /* Health Status Colors */
+  --status-critical: #EF4444;
+  --status-warning: #F59E0B;
+  --status-stable: #3B82F6;
+  --status-good: #10B981;
+  --status-excellent: #8B5CF6;
+}
+```
+
+### 3.2 Typography
+
+```css
+/* Font Family */
+--font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+--font-display: 'Plus Jakarta Sans', var(--font-primary);
+
+/* Font Sizes */
+--text-xs: 0.75rem;    /* 12px */
+--text-sm: 0.875rem;   /* 14px */
+--text-base: 1rem;     /* 16px */
+--text-lg: 1.125rem;   /* 18px */
+--text-xl: 1.25rem;    /* 20px */
+--text-2xl: 1.5rem;    /* 24px */
+--text-3xl: 1.875rem;  /* 30px */
+--text-4xl: 2.25rem;   /* 36px */
+--text-5xl: 3rem;      /* 48px */
+```
+
+### 3.3 Spacing & Border Radius
+
+```css
+/* Spacing (8px base) */
+--space-1: 0.25rem;   /* 4px */
+--space-2: 0.5rem;    /* 8px */
+--space-3: 0.75rem;   /* 12px */
+--space-4: 1rem;      /* 16px */
+--space-6: 1.5rem;    /* 24px */
+--space-8: 2rem;      /* 32px */
+--space-12: 3rem;     /* 48px */
+--space-16: 4rem;     /* 64px */
+
+/* Border Radius */
+--radius-sm: 0.375rem;  /* 6px */
+--radius-md: 0.5rem;    /* 8px */
+--radius-lg: 0.75rem;   /* 12px */
+--radius-xl: 1rem;      /* 16px */
+--radius-2xl: 1.5rem;   /* 24px */
+--radius-full: 9999px;
+```
+
+### 3.4 Shadows & Effects
+
+```css
+/* Shadows */
+--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+/* Glassmorphism */
+--glass-bg: rgba(255, 255, 255, 0.7);
+--glass-border: rgba(255, 255, 255, 0.2);
+--glass-blur: blur(12px);
+```
+
+---
+
+## 4. KOMPONEN UI
+
+### 4.1 Card Component
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                     CARD                                 │   │
+│  │  ┌─────────────────────────────────────────────────────┐│   │
+│  │  │  Background: white / glass                          ││   │
+│  │  │  Border-radius: 16px                                ││   │
+│  │  │  Padding: 24px                                      ││   │
+│  │  │  Shadow: shadow-lg                                  ││   │
+│  │  │  Border: 1px solid gray-200                        ││   │
+│  │  └─────────────────────────────────────────────────────┘│   │
+│  └─────────────────────────────────────────────────────────┘   │
+│                                                                 │
+│  Variants:                                                      │
+│  • Default (white bg)                                          │
+│  • Glass (glassmorphism)                                       │
+│  • Gradient (subtle gradient bg)                               │
+│  • Colored (status based: success, warning, error)             │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Button Variants
+
+| Variant | Style | Usage |
+|---------|-------|-------|
+| **Primary** | Solid teal bg, white text | Main CTA |
+| **Secondary** | White bg, teal border | Secondary actions |
+| **Ghost** | Transparent, teal text | Tertiary actions |
+| **Danger** | Red bg, white text | Destructive actions |
+
+### 4.3 Form Inputs
+
+- Modern floating labels
+- Clear error states dengan pesan
+- Focus ring dengan accent color
+- Smooth transitions
+
+### 4.4 Health Score Gauge
+
+```
+         ┌─────────────────────┐
+         │                     │
+         │   ╭─────────────╮   │
+         │  ╱      72.5     ╲  │
+         │ │                 │ │
+         │  ╲     GOOD      ╱  │
+         │   ╰─────────────╯   │
+         │                     │
+         │  ★★★★☆ (4/5)        │
+         └─────────────────────┘
+         
+Gauge dengan gradient:
+- 0-30: Red (Critical)
+- 31-50: Orange (Warning)
+- 51-70: Blue (Stable)
+- 71-85: Green (Good)
+- 86-100: Purple (Excellent)
+```
+
+---
+
+## 5. RESPONSIVE DESIGN
+
+### 5.1 Breakpoints
+
+```css
+/* Mobile First */
+--screen-sm: 640px;   /* Small tablets */
+--screen-md: 768px;   /* Tablets */
+--screen-lg: 1024px;  /* Laptops */
+--screen-xl: 1280px;  /* Desktops */
+--screen-2xl: 1536px; /* Large screens */
+```
+
+### 5.2 Layout Strategy
+
+| Screen | Sidebar | Cards per Row | Typography Scale |
+|--------|---------|---------------|------------------|
+| Mobile | Hidden (hamburger) | 1 | 90% |
+| Tablet | Collapsed (icons) | 2 | 95% |
+| Desktop | Full | 3-4 | 100% |
+
+---
+
+## 6. ANIMATIONS
+
+### 6.1 Micro-interactions
+
+```typescript
+// Framer Motion variants
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.3 }
+};
+
+const stagger = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
+
+const scaleOnHover = {
+  whileHover: { scale: 1.02 },
+  whileTap: { scale: 0.98 }
+};
+```
+
+### 6.2 Page Transitions
+
+- Fade + slide untuk page navigation
+- Skeleton loading untuk data fetch
+- Progress bar untuk AI analysis
+
+---
+
+## 7. KEY PAGES WIREFRAME
+
+### 7.1 Dashboard
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  ┌───────┐                                          [Profile] [Logout] │
+│  │ Logo  │  BizFlow AI                                                 │
+│  └───────┘                                                             │
+├─────────┬───────────────────────────────────────────────────────────────┤
+│         │                                                               │
+│  Menu   │  Welcome, Budi! 👋                                           │
+│         │                                                               │
+│ ○ Home  │  ┌─────────────────┐  ┌─────────────────┐  ┌───────────────┐ │
+│ ○ Input │  │  Health Score   │  │  Last Analysis  │  │  Quick Action │ │
+│ ○ Anal. │  │     72.5        │  │  15 Jan 2024    │  │  + New Input  │ │
+│ ○ Hist. │  │     GOOD        │  │  ↑ +4 pts       │  │               │ │
+│ ○ Sett. │  └─────────────────┘  └─────────────────┘  └───────────────┘ │
+│         │                                                               │
+│         │  Category Scores                                              │
+│         │  ┌───────────────────────────────────────────────────────────┐│
+│         │  │  Financial  ████████░░  68%                               ││
+│         │  │  Operation  █████████░  78%                               ││
+│         │  │  Sales      ████████░░  75%                               ││
+│         │  │  Inventory  ██████░░░░  65%                               ││
+│         │  └───────────────────────────────────────────────────────────┘│
+│         │                                                               │
+│         │  Priority Recommendations                                      │
+│         │  ┌───────────────────────────────────────────────────────────┐│
+│         │  │ 1. Perbaiki Manajemen Stok           [HIGH] [View Detail] ││
+│         │  │ 2. Tingkatkan Margin Keuntungan      [MED]  [View Detail] ││
+│         │  └───────────────────────────────────────────────────────────┘│
+│         │                                                               │
+└─────────┴───────────────────────────────────────────────────────────────┘
+```
+
+### 7.2 Analysis Result
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  Analysis Result - January 2024                    [Download PDF]      │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ┌───────────────────────┐  ┌─────────────────────────────────────────┐│
+│  │                       │  │  Category Breakdown                     ││
+│  │    ╭───────────╮      │  │                                         ││
+│  │   ╱    72.5     ╲     │  │      Financial ●────────○ 68            ││
+│  │  │     GOOD      │    │  │                 ╲      ╱                ││
+│  │   ╲             ╱     │  │    Inventory     ○────○  Operational    ││
+│  │    ╰───────────╯      │  │      65           ╲  ╱     78           ││
+│  │                       │  │                    ○                     ││
+│  │  Bisnis Anda Sehat!   │  │                  Sales                  ││
+│  │                       │  │                   75                     ││
+│  └───────────────────────┘  └─────────────────────────────────────────┘│
+│                                                                         │
+│  Issues Identified                     Strength Areas                   │
+│  ┌─────────────────────────────┐      ┌─────────────────────────────┐  │
+│  │ ⚠ High Stockout Frequency  │      │ ✓ High On-Time Delivery     │  │
+│  │ ⚠ Low Profit Margin        │      │ ✓ Strong Customer Retention │  │
+│  └─────────────────────────────┘      └─────────────────────────────┘  │
+│                                                                         │
+│  Recommendations                                                        │
+│  ┌─────────────────────────────────────────────────────────────────────┐│
+│  │ #1  Perbaiki Manajemen Stok                           [Priority 1] ││
+│  │     Impact: HIGH  |  Effort: EASY  |  Time: 2-4 minggu            ││
+│  │     ┌─────────────────────────────────────────────────────────┐   ││
+│  │     │ Action Steps:                                            │   ││
+│  │     │ 1. Tentukan safety stock level untuk 10 produk terlaris │   ││
+│  │     │ 2. Buat sistem reorder point sederhana                   │   ││
+│  │     │ 3. Komunikasikan dengan supplier tentang lead time      │   ││
+│  │     └─────────────────────────────────────────────────────────┘   ││
+│  │                                                                    ││
+│  │     [ ] Mark as Implemented                                       ││
+│  └─────────────────────────────────────────────────────────────────────┘│
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## KESIMPULAN PHASE 6
+
+✅ **Sitemap** dengan 15+ halaman terstruktur  
+✅ **User Flow** untuk flow utama analisis bisnis  
+✅ **Design System** lengkap (colors, typography, spacing)  
+✅ **Komponen UI** (cards, buttons, forms, gauges)  
+✅ **Responsive Design** mobile-first  
+✅ **Animations** dengan Framer Motion  
+✅ **Wireframes** untuk Dashboard dan Analysis Result  
+
+---
+
+> **⛔ AKHIR PHASE 6**

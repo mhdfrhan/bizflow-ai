@@ -1,0 +1,256 @@
+# PHASE 1 — PLANNING & ANALISIS KEBUTUHAN
+## BizFlow AI: AI-Based Business Process Analyzer for UMKM
+
+---
+
+## 1. LATAR BELAKANG MASALAH
+
+### 1.1 Kondisi UMKM di Indonesia
+
+Usaha Mikro, Kecil, dan Menengah (UMKM) merupakan tulang punggung perekonomian Indonesia, berkontribusi lebih dari 60% terhadap Produk Domestik Bruto (PDB) nasional dan menyerap sekitar 97% tenaga kerja. Berdasarkan data Kementerian Koperasi dan UKM, terdapat lebih dari 64 juta unit UMKM yang tersebar di seluruh Indonesia.
+
+Namun, di balik kontribusi signifikan tersebut, UMKM menghadapi berbagai tantangan struktural yang menghambat pertumbuhan dan keberlanjutan usaha mereka.
+
+### 1.2 Permasalahan Utama UMKM
+
+#### A. Keterbatasan dalam Pengelolaan Proses Bisnis
+
+| Aspek | Kondisi Saat Ini | Dampak |
+|-------|------------------|--------|
+| **Pencatatan Keuangan** | Masih manual, tidak terstruktur, bahkan sering tidak dilakukan | Kesulitan mengetahui profit/loss aktual, arus kas tidak terkontrol |
+| **Manajemen Inventori** | Tidak ada sistem tracking stok yang sistematis | Overstock atau stockout yang merugikan |
+| **Analisis Penjualan** | Tidak ada insight berbasis data | Pengambilan keputusan berdasarkan intuisi, bukan fakta |
+| **Efisiensi Operasional** | Proses bisnis tidak terstandarisasi | Pemborosan waktu, tenaga, dan biaya operasional |
+
+#### B. Kesenjangan Akses terhadap Teknologi Analitik
+
+Mayoritas UMKM tidak memiliki akses terhadap:
+- **Business Intelligence (BI) tools** yang umumnya mahal dan kompleks
+- **Konsultan bisnis profesional** dengan biaya yang tidak terjangkau
+- **Sistem analisis otomatis** yang dapat memberikan rekomendasi actionable
+
+#### C. Keterbatasan Literasi Digital dan Analitik
+
+- Pelaku UMKM umumnya memiliki latar belakang pendidikan beragam dengan keterbatasan pengetahuan tentang analisis data
+- Kompleksitas tools analitik existing menjadi barrier of entry yang signifikan
+- Kebutuhan akan sistem yang **intuitif, mudah dipahami, dan langsung memberikan nilai**
+
+### 1.3 Urgensi Solusi Berbasis AI
+
+Artificial Intelligence (AI) menawarkan potensi transformatif dalam mengatasi permasalahan di atas karena:
+
+1. **Automasi Analisis**: AI dapat memproses data bisnis dan menghasilkan insight tanpa memerlukan keahlian teknis dari pengguna
+2. **Aksesibilitas**: Sistem berbasis web dengan AI terintegrasi dapat diakses kapan saja dan di mana saja
+3. **Personalisasi**: AI dapat memberikan rekomendasi yang disesuaikan dengan konteks spesifik setiap UMKM
+4. **Skalabilitas**: Satu sistem dapat melayani ribuan UMKM dengan biaya marginal yang rendah
+
+---
+
+## 2. PROBLEM STATEMENT
+
+> **"UMKM di Indonesia menghadapi kesulitan sistematis dalam menganalisis dan mengoptimalkan proses bisnis mereka karena keterbatasan akses terhadap tools analitik yang terjangkau, mudah digunakan, dan mampu memberikan rekomendasi actionable berbasis data."**
+
+### Elaborasi Problem Statement:
+
+1. **Ketiadaan Visibilitas Proses Bisnis**: Pelaku UMKM tidak memiliki gambaran holistik tentang bagaimana proses bisnis mereka berjalan, di mana terjadi inefisiensi, dan area mana yang memerlukan perbaikan prioritas.
+
+2. **Gap antara Data dan Keputusan**: Meskipun data operasional tersedia (penjualan, pengeluaran, inventori), UMKM kesulitan mengubah data tersebut menjadi insight yang dapat ditindaklanjuti.
+
+3. **Barrier Teknologi dan Biaya**: Solusi Business Process Management (BPM) dan Business Intelligence (BI) yang ada di pasar umumnya dirancang untuk enterprise, dengan harga dan kompleksitas yang tidak sesuai untuk UMKM.
+
+4. **Kebutuhan Guidance, Bukan Hanya Data**: UMKM tidak hanya memerlukan dashboard, tetapi juga **panduan konkret** tentang apa yang harus dilakukan untuk meningkatkan performa bisnis.
+
+---
+
+## 3. TUJUAN SISTEM
+
+### 3.1 Tujuan Umum
+
+Mengembangkan sistem berbasis web terintegrasi Artificial Intelligence yang mampu **menganalisis proses bisnis UMKM secara otomatis** dan **menghasilkan rekomendasi perbaikan yang actionable**, sehingga pelaku UMKM dapat mengoptimalkan operasional bisnis mereka tanpa memerlukan keahlian teknis atau biaya konsultan yang mahal.
+
+### 3.2 Tujuan Khusus
+
+| No | Tujuan Khusus | Indikator Keberhasilan |
+|----|---------------|------------------------|
+| 1 | Menyediakan mekanisme input data proses bisnis yang **intuitif dan terstruktur** | Pengguna dapat menyelesaikan input data dalam < 15 menit |
+| 2 | Mengimplementasikan **AI engine** yang mampu menganalisis pola, mendeteksi inefisiensi, dan mengklasifikasikan kondisi bisnis | Akurasi klasifikasi ≥ 80% pada dataset validasi |
+| 3 | Menghasilkan **rekomendasi perbaikan** yang spesifik, terukur, dan dapat ditindaklanjuti | Setiap analisis menghasilkan minimal 3-5 rekomendasi prioritas |
+| 4 | Menyajikan **visualisasi insight** yang mudah dipahami oleh pelaku UMKM non-teknis | User satisfaction score ≥ 4/5 pada aspek clarity |
+| 5 | Membangun sistem yang **scalable dan accessible** via web browser | Sistem dapat diakses 24/7 dengan response time < 3 detik |
+| 6 | Menjamin **keamanan dan privasi data** bisnis pengguna | Implementasi encryption, authentication, dan compliance dengan best practice security |
+
+---
+
+## 4. IDENTIFIKASI STAKEHOLDER & AKTOR SISTEM
+
+### 4.1 Stakeholder Primer
+
+| Stakeholder | Kepentingan | Ekspektasi |
+|-------------|-------------|------------|
+| **Pelaku UMKM** | Mendapatkan insight untuk meningkatkan efisiensi dan profitabilitas bisnis | Sistem mudah digunakan, rekomendasi jelas dan dapat langsung diterapkan |
+| **Tim Pengembang** | Membangun sistem yang inovatif dan dapat dipertanggungjawabkan secara teknis | Arsitektur yang clean, maintainable, dan sesuai best practice |
+
+### 4.2 Stakeholder Sekunder
+
+| Stakeholder | Kepentingan |
+|-------------|-------------|
+| **Juri Lomba** | Menilai inovasi, implementasi AI, dan dampak nyata sistem |
+| **Komunitas UMKM** | Akses terhadap tools yang dapat membantu perkembangan usaha |
+| **Akademisi/Peneliti** | Implementasi AI dalam konteks praktis untuk pemberdayaan ekonomi |
+
+### 4.3 Aktor Sistem
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        AKTOR SISTEM                             │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────────┐     │
+│  │   GUEST     │    │    USER     │    │     ADMIN       │     │
+│  │  (Visitor)  │    │   (UMKM)    │    │   (System)      │     │
+│  └─────────────┘    └─────────────┘    └─────────────────┘     │
+│        │                  │                    │                │
+│        ▼                  ▼                    ▼                │
+│  • View landing     • Register/Login      • User management    │
+│  • View features    • Input business      • System monitoring  │
+│  • Register           profile             • Analytics dashboard│
+│                     • Input process data  • Data management    │
+│                     • Request analysis                         │
+│                     • View results                             │
+│                     • Download reports                         │
+│                     • Manage profile                           │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+#### Detail Aktor:
+
+| Aktor | Deskripsi | Hak Akses |
+|-------|-----------|-----------|
+| **Guest** | Pengunjung website yang belum terdaftar | Melihat landing page, informasi fitur, melakukan registrasi |
+| **User (Pelaku UMKM)** | Pengguna terdaftar yang memiliki usaha UMKM | Mengelola profil bisnis, input data proses, meminta analisis AI, melihat hasil & rekomendasi, mengunduh laporan |
+| **Admin** | Administrator sistem | Mengelola pengguna, monitoring sistem, melihat analytics penggunaan, maintenance data |
+
+---
+
+## 5. RUANG LINGKUP SISTEM
+
+### 5.1 Dalam Ruang Lingkup (IN SCOPE)
+
+#### A. Fitur Utama yang Dikembangkan
+
+| No | Fitur | Deskripsi |
+|----|-------|-----------|
+| 1 | **User Authentication** | Registrasi, login, logout, dan manajemen sesi pengguna |
+| 2 | **Business Profile Management** | Input dan pengelolaan profil bisnis UMKM (jenis usaha, skala, lokasi, dll.) |
+| 3 | **Process Data Input** | Form terstruktur untuk input data proses bisnis (operasional, keuangan, penjualan, inventori) |
+| 4 | **AI Analysis Engine** | Core system yang memproses data dan menghasilkan insight menggunakan algoritma AI |
+| 5 | **Recommendation Generation** | Sistem yang menghasilkan rekomendasi perbaikan berdasarkan hasil analisis |
+| 6 | **Result Visualization** | Dashboard dan visualisasi hasil analisis yang mudah dipahami |
+| 7 | **Report Generation** | Ekspor hasil analisis dalam format yang dapat diunduh |
+
+#### B. Aspek Teknis yang Dicakup
+
+- Pengembangan **Frontend** responsive dan user-friendly
+- Pengembangan **Backend API** untuk business logic
+- Implementasi **AI Engine** untuk analisis dan rekomendasi
+- Desain dan implementasi **Database** untuk penyimpanan data
+- Implementasi **Security measures** (authentication, authorization, data protection)
+
+#### C. Kategori Proses Bisnis yang Dianalisis
+
+1. **Proses Operasional**: Workflow harian, efisiensi waktu, resource utilization
+2. **Proses Keuangan**: Arus kas, margin, struktur biaya
+3. **Proses Penjualan**: Trend penjualan, customer patterns
+4. **Proses Inventori**: Stock management, turnover rate
+
+---
+
+### 5.2 Di Luar Ruang Lingkup (OUT OF SCOPE)
+
+| No | Aspek | Alasan Pengecualian |
+|----|-------|---------------------|
+| 1 | **Integrasi dengan sistem POS/ERP eksternal** | Fokus pada standalone system, integrasi memerlukan development time yang signifikan |
+| 2 | **Mobile native application (iOS/Android)** | Fokus pada responsive web application yang dapat diakses via mobile browser |
+| 3 | **Real-time data streaming** | Sistem berbasis batch input, bukan continuous monitoring |
+| 4 | **Multi-language support** | Fokus pada Bahasa Indonesia untuk target user UMKM lokal |
+| 5 | **Payment/subscription system** | Sistem dibangun sebagai free tool untuk lomba |
+| 6 | **Automated data extraction dari dokumen** | Input dilakukan secara manual melalui form terstruktur |
+| 7 | **Advanced financial forecasting** | Fokus pada analisis kondisi saat ini, bukan prediksi jangka panjang |
+
+---
+
+### 5.3 Batasan Sistem (Constraints)
+
+| Kategori | Batasan |
+|----------|---------|
+| **Waktu** | Pengembangan dilakukan dalam timeframe lomba |
+| **Data** | Bergantung pada keakuratan data yang diinput oleh pengguna |
+| **AI Accuracy** | Kualitas rekomendasi tergantung pada kualitas dan kelengkapan data input |
+| **Infrastructure** | Deployed sebagai web application dengan keterbatasan server resources |
+
+---
+
+## 6. RINGKASAN KEBUTUHAN FUNGSIONAL
+
+| ID | Kebutuhan | Prioritas |
+|----|-----------|-----------|
+| F01 | Sistem harus memungkinkan registrasi dan autentikasi pengguna | High |
+| F02 | Sistem harus menyediakan form input profil bisnis UMKM | High |
+| F03 | Sistem harus menyediakan form input data proses bisnis secara terstruktur | High |
+| F04 | Sistem harus dapat memproses data input menggunakan AI engine | High |
+| F05 | Sistem harus menghasilkan hasil analisis dalam bentuk visual | High |
+| F06 | Sistem harus menghasilkan rekomendasi perbaikan yang actionable | High |
+| F07 | Sistem harus memungkinkan pengguna mengunduh laporan hasil analisis | Medium |
+| F08 | Sistem harus menyimpan history analisis pengguna | Medium |
+| F09 | Sistem harus menyediakan dashboard admin untuk monitoring | Medium |
+
+---
+
+## 7. RINGKASAN KEBUTUHAN NON-FUNGSIONAL
+
+| ID | Kategori | Kebutuhan |
+|----|----------|-----------|
+| NF01 | **Usability** | Interface harus intuitif dan dapat digunakan tanpa training khusus |
+| NF02 | **Performance** | Response time untuk analisis AI < 10 detik |
+| NF03 | **Availability** | Sistem tersedia 99% uptime |
+| NF04 | **Security** | Data pengguna terenkripsi, implementasi authentication yang aman |
+| NF05 | **Scalability** | Sistem dapat menangani minimal 100 concurrent users |
+| NF06 | **Compatibility** | Dapat diakses melalui browser modern (Chrome, Firefox, Safari, Edge) |
+| NF07 | **Responsiveness** | UI responsive untuk desktop, tablet, dan mobile |
+
+---
+
+## 8. VALUE PROPOSITION
+
+### Mengapa BizFlow AI Berbeda?
+
+| Aspek | Solusi Existing | BizFlow AI |
+|-------|-----------------|------------|
+| **Target User** | Enterprise, memerlukan IT team | UMKM, tanpa keahlian teknis |
+| **Kompleksitas** | Tinggi, learning curve curam | Rendah, intuitif dan mudah |
+| **Biaya** | Mahal (subscription/license) | Gratis dan accessible |
+| **Output** | Data dan dashboard | Data + Rekomendasi actionable |
+| **Peran AI** | Fitur tambahan | **Core system** untuk insight generation |
+
+### Core Value:
+
+> **"Dari Data Mentah ke Aksi Nyata — BizFlow AI mentransformasi proses bisnis UMKM dengan kekuatan Artificial Intelligence yang mudah diakses dan langsung memberikan rekomendasi perbaikan yang dapat ditindaklanjuti."**
+
+---
+
+## KESIMPULAN PHASE 1
+
+Dokumen ini telah menyajikan analisis kebutuhan komprehensif untuk sistem BizFlow AI, mencakup:
+
+✅ **Latar belakang masalah** UMKM yang terstruktur dan berbasis fakta  
+✅ **Problem statement** yang tajam dan fokus  
+✅ **Tujuan umum dan khusus** yang terukur  
+✅ **Identifikasi stakeholder dan aktor** yang jelas  
+✅ **Ruang lingkup sistem** yang terdefinisi dengan baik (in-scope dan out-of-scope)  
+✅ **Kebutuhan fungsional dan non-fungsional** yang terstruktur  
+✅ **Value proposition** yang membedakan sistem dari solusi existing  
+
+---
+
+> **⛔ AKHIR PHASE 1**

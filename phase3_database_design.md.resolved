@@ -1,0 +1,753 @@
+# PHASE 3 — DESAIN DATABASE
+## BizFlow AI: AI-Based Business Process Analyzer for UMKM
+
+---
+
+## 1. OVERVIEW DATABASE DESIGN
+
+### 1.1 Prinsip Desain
+
+Database BizFlow AI dirancang dengan prinsip-prinsip berikut:
+
+| Prinsip | Implementasi |
+|---------|--------------|
+| **Normalization** | Tercapai minimal 3NF untuk menghindari redundansi data |
+| **Referential Integrity** | Foreign key constraints untuk menjaga konsistensi relasi |
+| **Scalability** | Struktur yang dapat mengakomodasi pertumbuhan data |
+| **Query Performance** | Indexing strategy untuk optimasi query umum |
+| **Audit Trail** | Timestamp fields untuk tracking perubahan data |
+
+### 1.2 Database Engine
+
+- **Engine**: PostgreSQL 15
+- **ORM**: Prisma
+- **Encoding**: UTF-8
+- **Collation**: en_US.UTF-8
+
+---
+
+## 2. ENTITY RELATIONSHIP DIAGRAM (ERD)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                              ENTITY RELATIONSHIP DIAGRAM                                │
+│                                    BizFlow AI                                           │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                         │
+│                                                                                         │
+│   ┌──────────────────────┐                                                             │
+│   │        USERS         │                                                             │
+│   ├──────────────────────┤                                                             │
+│   │ PK  id               │                                                             │
+│   │     email            │                                                             │
+│   │     password_hash    │                                                             │
+│   │     full_name        │                                                             │
+│   │     role             │                                                             │
+│   │     is_verified      │                                                             │
+│   │     created_at       │                                                             │
+│   │     updated_at       │                                                             │
+│   └──────────┬───────────┘                                                             │
+│              │                                                                          │
+│              │ 1:1                                                                      │
+│              ▼                                                                          │
+│   ┌──────────────────────┐                                                             │
+│   │  BUSINESS_PROFILES   │                                                             │
+│   ├──────────────────────┤                                                             │
+│   │ PK  id               │                                                             │
+│   │ FK  user_id ─────────┼───────────────────────────────────────────────┐             │
+│   │     business_name    │                                               │             │
+│   │     business_type    │                                               │             │
+│   │     industry_sector  │                                               │             │
+│   │     business_scale   │                                               │             │
+│   │     employee_count   │                                               │             │
+│   │     monthly_revenue  │                                               │             │
+│   │     location_city    │                                               │             │
+│   │     location_province│                                               │             │
+│   │     established_year │                                               │             │
+│   │     description      │                                               │             │
+│   │     created_at       │                                               │             │
+│   │     updated_at       │                                               │             │
+│   └──────────┬───────────┘                                               │             │
+│              │                                                           │             │
+│              │ 1:N                                                       │             │
+│              ▼                                                           │             │
+│   ┌──────────────────────┐         ┌──────────────────────┐             │             │
+│   │    PROCESS_INPUTS    │         │ PROCESS_INPUT_DETAILS│             │             │
+│   ├──────────────────────┤         ├──────────────────────┤             │             │
+│   │ PK  id               │◄────────│ FK  process_input_id │             │             │
+│   │ FK  business_profile_│         │ PK  id               │             │             │
+│   │     id               │   1:N   │     category         │             │             │
+│   │     input_date       │         │     metric_name      │             │             │
+│   │     period_start     │         │     metric_value     │             │             │
+│   │     period_end       │         │     metric_unit      │             │             │
+│   │     status           │         │     notes            │             │             │
+│   │     created_at       │         │     created_at       │             │             │
+│   │     updated_at       │         └──────────────────────┘             │             │
+│   └──────────┬───────────┘                                               │             │
+│              │                                                           │             │
+│              │ 1:N                                                       │             │
+│              ▼                                                           │             │
+│   ┌──────────────────────┐                                               │             │
+│   │   ANALYSIS_RESULTS   │                                               │             │
+│   ├──────────────────────┤                                               │             │
+│   │ PK  id               │                                               │             │
+│   │ FK  process_input_id │                                               │             │
+│   │     overall_score    │                                               │             │
+│   │     financial_score  │                                               │             │
+│   │     operational_score│                                               │             │
+│   │     sales_score      │                                               │             │
+│   │     inventory_score  │                                               │             │
+│   │     health_status    │                                               │             │
+│   │     cluster_label    │                                               │             │
+│   │     analysis_summary │                                               │             │
+│   │     raw_ai_response  │                                               │             │
+│   │     analyzed_at      │                                               │             │
+│   │     created_at       │                                               │             │
+│   └──────────┬───────────┘                                               │             │
+│              │                                                           │             │
+│              │ 1:N                                                       │             │
+│              ▼                                                           │             │
+│   ┌──────────────────────┐         ┌──────────────────────┐             │             │
+│   │   RECOMMENDATIONS    │         │   ANALYSIS_HISTORY   │             │             │
+│   ├──────────────────────┤         ├──────────────────────┤             │             │
+│   │ PK  id               │         │ PK  id               │             │             │
+│   │ FK  analysis_result_ │         │ FK  user_id ─────────┼─────────────┘             │
+│   │     id               │         │ FK  analysis_result_ │                           │
+│   │     priority_order   │         │     id               │                           │
+│   │     category         │         │     action_type      │                           │
+│   │     title            │         │     created_at       │                           │
+│   │     description      │         └──────────────────────┘                           │
+│   │     action_steps     │                                                             │
+│   │     expected_impact  │                                                             │
+│   │     implementation_  │                                                             │
+│   │     difficulty       │                                                             │
+│   │     is_implemented   │                                                             │
+│   │     created_at       │                                                             │
+│   └──────────────────────┘                                                             │
+│                                                                                         │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. DETAIL STRUKTUR TABEL
+
+### 3.1 Tabel: `users`
+
+**Fungsi**: Menyimpan data akun pengguna sistem, baik pelaku UMKM maupun admin.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier pengguna |
+| `email` | VARCHAR(255) | UNIQUE, NOT NULL | Email sebagai username login |
+| `password_hash` | VARCHAR(255) | NOT NULL | Password yang sudah di-hash (bcrypt) |
+| `full_name` | VARCHAR(100) | NOT NULL | Nama lengkap pengguna |
+| `role` | ENUM('user', 'admin') | NOT NULL, DEFAULT 'user' | Role pengguna dalam sistem |
+| `is_verified` | BOOLEAN | NOT NULL, DEFAULT false | Status verifikasi email |
+| `verification_token` | VARCHAR(255) | NULLABLE | Token untuk verifikasi email |
+| `reset_password_token` | VARCHAR(255) | NULLABLE | Token untuk reset password |
+| `reset_password_expires` | TIMESTAMP | NULLABLE | Expiry time reset password |
+| `last_login_at` | TIMESTAMP | NULLABLE | Waktu login terakhir |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan akun |
+| `updated_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu update terakhir |
+
+**Indexes**:
+- `idx_users_email` (email) - Untuk login lookup
+- `idx_users_role` (role) - Untuk filtering berdasarkan role
+
+---
+
+### 3.2 Tabel: `business_profiles`
+
+**Fungsi**: Menyimpan profil lengkap bisnis UMKM yang terdaftar, sebagai konteks untuk analisis AI.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier profil bisnis |
+| `user_id` | UUID | FOREIGN KEY → users(id), UNIQUE, NOT NULL | Relasi ke pemilik akun |
+| `business_name` | VARCHAR(200) | NOT NULL | Nama usaha/brand |
+| `business_type` | ENUM | NOT NULL | Jenis entitas bisnis |
+| `industry_sector` | VARCHAR(100) | NOT NULL | Sektor industri (F&B, Retail, Jasa, dll) |
+| `business_scale` | ENUM('micro', 'small', 'medium') | NOT NULL | Skala usaha (Mikro/Kecil/Menengah) |
+| `employee_count` | INTEGER | NOT NULL, CHECK(>=0) | Jumlah karyawan |
+| `monthly_revenue_range` | ENUM | NOT NULL | Range pendapatan bulanan |
+| `operational_cost_range` | ENUM | NULLABLE | Range biaya operasional bulanan |
+| `location_city` | VARCHAR(100) | NOT NULL | Kota lokasi usaha |
+| `location_province` | VARCHAR(100) | NOT NULL | Provinsi lokasi usaha |
+| `established_year` | INTEGER | NOT NULL, CHECK(1900-current) | Tahun berdiri usaha |
+| `business_description` | TEXT | NULLABLE | Deskripsi singkat usaha |
+| `main_products` | TEXT | NULLABLE | Produk/jasa utama |
+| `target_market` | VARCHAR(200) | NULLABLE | Target pasar utama |
+| `has_online_presence` | BOOLEAN | DEFAULT false | Memiliki kehadiran online |
+| `online_platforms` | TEXT[] | NULLABLE | Platform online yang digunakan |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan profil |
+| `updated_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu update terakhir |
+
+**Indexes**:
+- `idx_bp_user_id` (user_id) - Untuk lookup profil by user
+- `idx_bp_industry` (industry_sector) - Untuk analytics by industry
+- `idx_bp_scale` (business_scale) - Untuk filtering by scale
+
+**ENUM Definitions**:
+```sql
+-- business_type
+CREATE TYPE business_type AS ENUM (
+  'individual',      -- Perorangan
+  'cv',              -- CV
+  'pt',              -- PT
+  'ud',              -- UD
+  'cooperative',     -- Koperasi
+  'other'            -- Lainnya
+);
+
+-- monthly_revenue_range
+CREATE TYPE revenue_range AS ENUM (
+  'below_10m',       -- < Rp 10 juta
+  '10m_50m',         -- Rp 10-50 juta
+  '50m_100m',        -- Rp 50-100 juta
+  '100m_300m',       -- Rp 100-300 juta
+  '300m_500m',       -- Rp 300-500 juta
+  'above_500m'       -- > Rp 500 juta
+);
+```
+
+---
+
+### 3.3 Tabel: `process_inputs`
+
+**Fungsi**: Menyimpan header data input proses bisnis per periode analisis.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier input |
+| `business_profile_id` | UUID | FOREIGN KEY → business_profiles(id), NOT NULL | Relasi ke profil bisnis |
+| `input_date` | DATE | NOT NULL, DEFAULT CURRENT_DATE | Tanggal input dilakukan |
+| `period_start` | DATE | NOT NULL | Awal periode data |
+| `period_end` | DATE | NOT NULL | Akhir periode data |
+| `period_type` | ENUM('weekly', 'monthly', 'quarterly') | NOT NULL | Jenis periode |
+| `status` | ENUM('draft', 'submitted', 'analyzed') | NOT NULL, DEFAULT 'draft' | Status input |
+| `notes` | TEXT | NULLABLE | Catatan tambahan dari user |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan |
+| `updated_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu update terakhir |
+
+**Indexes**:
+- `idx_pi_business_profile` (business_profile_id) - Untuk lookup by profile
+- `idx_pi_period` (period_start, period_end) - Untuk filtering by period
+- `idx_pi_status` (status) - Untuk filtering by status
+
+---
+
+### 3.4 Tabel: `process_input_details`
+
+**Fungsi**: Menyimpan detail metrik-metrik proses bisnis yang diinput user, struktur flexible untuk berbagai kategori.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier detail |
+| `process_input_id` | UUID | FOREIGN KEY → process_inputs(id), NOT NULL | Relasi ke header input |
+| `category` | ENUM | NOT NULL | Kategori proses bisnis |
+| `subcategory` | VARCHAR(100) | NULLABLE | Sub-kategori jika ada |
+| `metric_name` | VARCHAR(100) | NOT NULL | Nama metrik yang diinput |
+| `metric_value` | DECIMAL(15,2) | NOT NULL | Nilai metrik |
+| `metric_unit` | VARCHAR(50) | NOT NULL | Satuan (Rupiah, unit, jam, dll) |
+| `metric_description` | TEXT | NULLABLE | Deskripsi metrik |
+| `notes` | TEXT | NULLABLE | Catatan tambahan |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan |
+
+**Indexes**:
+- `idx_pid_process_input` (process_input_id) - Untuk lookup details
+- `idx_pid_category` (category) - Untuk filtering by category
+
+**ENUM Definition - Category**:
+```sql
+CREATE TYPE process_category AS ENUM (
+  'financial',        -- Keuangan
+  'operational',      -- Operasional
+  'sales',            -- Penjualan
+  'inventory',        -- Inventori
+  'human_resource',   -- SDM
+  'marketing'         -- Pemasaran
+);
+```
+
+**Contoh Data Metrik per Kategori**:
+
+| Category | Metric Examples |
+|----------|-----------------|
+| **financial** | total_revenue, total_expense, gross_profit, net_profit, cash_flow |
+| **operational** | production_output, defect_rate, cycle_time, downtime_hours |
+| **sales** | total_transactions, average_transaction_value, customer_count, repeat_customers |
+| **inventory** | stock_value, turnover_rate, stockout_incidents, holding_cost |
+| **human_resource** | attendance_rate, productivity_per_employee, turnover_rate |
+| **marketing** | marketing_spend, customer_acquisition_cost, conversion_rate |
+
+---
+
+### 3.5 Tabel: `analysis_results`
+
+**Fungsi**: Menyimpan hasil analisis AI termasuk skor dan klasifikasi.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier hasil |
+| `process_input_id` | UUID | FOREIGN KEY → process_inputs(id), UNIQUE, NOT NULL | Relasi ke input yang dianalisis |
+| `overall_score` | DECIMAL(5,2) | NOT NULL, CHECK(0-100) | Skor kesehatan bisnis keseluruhan |
+| `financial_score` | DECIMAL(5,2) | CHECK(0-100) | Skor aspek keuangan |
+| `operational_score` | DECIMAL(5,2) | CHECK(0-100) | Skor aspek operasional |
+| `sales_score` | DECIMAL(5,2) | CHECK(0-100) | Skor aspek penjualan |
+| `inventory_score` | DECIMAL(5,2) | CHECK(0-100) | Skor aspek inventori |
+| `health_status` | ENUM('critical', 'warning', 'stable', 'good', 'excellent') | NOT NULL | Status kesehatan bisnis |
+| `cluster_label` | VARCHAR(50) | NULLABLE | Label cluster dari AI |
+| `cluster_description` | TEXT | NULLABLE | Deskripsi karakteristik cluster |
+| `identified_issues` | JSONB | NULLABLE | Daftar masalah yang teridentifikasi |
+| `strength_areas` | JSONB | NULLABLE | Area kekuatan bisnis |
+| `analysis_summary` | TEXT | NOT NULL | Ringkasan analisis dalam bahasa natural |
+| `raw_ai_response` | JSONB | NOT NULL | Response mentah dari AI engine |
+| `ai_model_version` | VARCHAR(50) | NOT NULL | Versi model AI yang digunakan |
+| `processing_time_ms` | INTEGER | NULLABLE | Waktu proses AI dalam milliseconds |
+| `analyzed_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu analisis dilakukan |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan record |
+
+**Indexes**:
+- `idx_ar_process_input` (process_input_id) - Untuk lookup result by input
+- `idx_ar_health_status` (health_status) - Untuk filtering by status
+- `idx_ar_overall_score` (overall_score) - Untuk sorting/ranking
+
+**JSONB Structure - identified_issues**:
+```json
+{
+  "issues": [
+    {
+      "category": "financial",
+      "severity": "high",
+      "title": "Profit margin sangat rendah",
+      "description": "Margin keuntungan hanya 5%, di bawah standar industri 15%",
+      "metrics_affected": ["gross_profit", "net_profit"]
+    }
+  ]
+}
+```
+
+---
+
+### 3.6 Tabel: `recommendations`
+
+**Fungsi**: Menyimpan rekomendasi perbaikan yang dihasilkan AI, terstruktur dan dapat di-track implementasinya.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier rekomendasi |
+| `analysis_result_id` | UUID | FOREIGN KEY → analysis_results(id), NOT NULL | Relasi ke hasil analisis |
+| `priority_order` | INTEGER | NOT NULL, CHECK(1-10) | Urutan prioritas (1 = tertinggi) |
+| `category` | ENUM | NOT NULL | Kategori proses terkait |
+| `title` | VARCHAR(200) | NOT NULL | Judul rekomendasi |
+| `description` | TEXT | NOT NULL | Penjelasan detail rekomendasi |
+| `action_steps` | JSONB | NOT NULL | Langkah-langkah implementasi |
+| `expected_impact` | ENUM('low', 'medium', 'high', 'critical') | NOT NULL | Perkiraan dampak jika diimplementasi |
+| `estimated_effort` | ENUM('easy', 'moderate', 'challenging') | NOT NULL | Estimasi tingkat kesulitan |
+| `estimated_timeframe` | VARCHAR(100) | NULLABLE | Estimasi waktu implementasi |
+| `related_metrics` | TEXT[] | NULLABLE | Metrik yang akan terpengaruh |
+| `is_implemented` | BOOLEAN | NOT NULL, DEFAULT false | Status implementasi oleh user |
+| `implemented_at` | TIMESTAMP | NULLABLE | Waktu implementasi |
+| `implementation_notes` | TEXT | NULLABLE | Catatan implementasi dari user |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu pembuatan |
+
+**Indexes**:
+- `idx_rec_analysis_result` (analysis_result_id) - Untuk lookup by analysis
+- `idx_rec_priority` (priority_order) - Untuk sorting by priority
+- `idx_rec_implemented` (is_implemented) - Untuk filtering
+
+**JSONB Structure - action_steps**:
+```json
+{
+  "steps": [
+    {
+      "order": 1,
+      "action": "Lakukan audit biaya operasional bulanan",
+      "detail": "Identifikasi semua pengeluaran dan kategorikan",
+      "resources_needed": ["Spreadsheet", "Data pembelian 3 bulan"]
+    },
+    {
+      "order": 2,
+      "action": "Identifikasi 3 area pengeluaran terbesar",
+      "detail": "Fokus pada item dengan proporsi > 10% dari total"
+    }
+  ]
+}
+```
+
+---
+
+### 3.7 Tabel: `analysis_history`
+
+**Fungsi**: Menyimpan log aktivitas analisis untuk audit trail dan tracking penggunaan.
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | UUID | PRIMARY KEY, DEFAULT uuid_generate_v4() | Unique identifier log |
+| `user_id` | UUID | FOREIGN KEY → users(id), NOT NULL | User yang melakukan aksi |
+| `analysis_result_id` | UUID | FOREIGN KEY → analysis_results(id), NULLABLE | Hasil analisis terkait |
+| `action_type` | ENUM | NOT NULL | Jenis aksi yang dilakukan |
+| `action_details` | JSONB | NULLABLE | Detail tambahan aksi |
+| `ip_address` | INET | NULLABLE | IP address user |
+| `user_agent` | TEXT | NULLABLE | Browser/device info |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT now() | Waktu aksi |
+
+**ENUM Definition - action_type**:
+```sql
+CREATE TYPE analysis_action AS ENUM (
+  'view_result',           -- Melihat hasil analisis
+  'download_report',       -- Mengunduh laporan
+  'mark_implemented',      -- Menandai rekomendasi terimplementasi
+  'request_new_analysis',  -- Meminta analisis baru
+  'share_result'           -- Membagikan hasil
+);
+```
+
+**Indexes**:
+- `idx_ah_user` (user_id) - Untuk lookup by user
+- `idx_ah_created` (created_at) - Untuk filtering by time
+
+---
+
+## 4. RELASI ANTAR TABEL
+
+### 4.1 Diagram Relasi
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           RELATIONSHIP SUMMARY                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   users ─────────────────┬────────────────────────────────────────┐        │
+│     │                    │                                        │        │
+│     │ 1:1                │ 1:N                                    │        │
+│     ▼                    ▼                                        │        │
+│   business_profiles    analysis_history                           │        │
+│     │                                                             │        │
+│     │ 1:N                                                         │        │
+│     ▼                                                             │        │
+│   process_inputs ──────────────────┐                              │        │
+│     │                              │                              │        │
+│     │ 1:N                          │ 1:1                          │        │
+│     ▼                              ▼                              │        │
+│   process_input_details    analysis_results ──────────────────────┘        │
+│                                    │                                        │
+│                                    │ 1:N                                    │
+│                                    ▼                                        │
+│                              recommendations                                │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Penjelasan Relasi
+
+| Relasi | Cardinality | Penjelasan | ON DELETE |
+|--------|-------------|------------|-----------|
+| users → business_profiles | 1:1 | Satu user memiliki tepat satu profil bisnis | CASCADE |
+| users → analysis_history | 1:N | Satu user dapat memiliki banyak log aktivitas | CASCADE |
+| business_profiles → process_inputs | 1:N | Satu profil dapat memiliki banyak input (per periode) | CASCADE |
+| process_inputs → process_input_details | 1:N | Satu input memiliki banyak detail metrik | CASCADE |
+| process_inputs → analysis_results | 1:1 | Satu input menghasilkan satu hasil analisis | CASCADE |
+| analysis_results → recommendations | 1:N | Satu hasil analisis memiliki banyak rekomendasi | CASCADE |
+| analysis_results → analysis_history | 1:N | Satu hasil dapat memiliki banyak log akses | SET NULL |
+
+---
+
+## 5. ALASAN DESAIN DATABASE
+
+### 5.1 Normalization Decisions
+
+| Decision | Alasan |
+|----------|--------|
+| **Separate `process_input_details`** | Memungkinkan flexible schema untuk berbagai metrik tanpa mengubah struktur tabel utama |
+| **JSONB untuk `action_steps`** | Detail langkah-langkah bersifat hierarkis dan variable, JSONB memberikan fleksibilitas |
+| **ENUM untuk fixed options** | Type safety dan self-documenting untuk nilai-nilai yang terbatas |
+| **UUID sebagai Primary Key** | Globally unique, tidak sequential (security), dan compatible dengan distributed systems |
+
+### 5.2 Performance Considerations
+
+| Aspect | Implementation |
+|--------|----------------|
+| **Indexing Strategy** | Index pada foreign keys, columns yang sering di-filter, dan columns untuk sorting |
+| **JSONB Indexing** | GIN index pada JSONB columns jika diperlukan query kompleks |
+| **Soft Delete** | Tidak diimplementasikan untuk simplicity, data langsung di-delete dengan CASCADE |
+| **Partitioning** | Tidak diperlukan untuk skala awal, dapat ditambahkan jika data berkembang |
+
+### 5.3 Data Integrity
+
+```sql
+-- Example constraints
+ALTER TABLE analysis_results 
+ADD CONSTRAINT chk_scores_range 
+CHECK (
+  overall_score >= 0 AND overall_score <= 100 AND
+  financial_score >= 0 AND financial_score <= 100 AND
+  operational_score >= 0 AND operational_score <= 100
+);
+
+ALTER TABLE process_inputs
+ADD CONSTRAINT chk_period_valid
+CHECK (period_start <= period_end);
+
+ALTER TABLE recommendations
+ADD CONSTRAINT chk_priority_range
+CHECK (priority_order >= 1 AND priority_order <= 10);
+```
+
+---
+
+## 6. PRISMA SCHEMA
+
+```prisma
+// schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum BusinessType {
+  individual
+  cv
+  pt
+  ud
+  cooperative
+  other
+}
+
+enum BusinessScale {
+  micro
+  small
+  medium
+}
+
+enum RevenueRange {
+  below_10m
+  r10m_50m
+  r50m_100m
+  r100m_300m
+  r300m_500m
+  above_500m
+}
+
+enum ProcessCategory {
+  financial
+  operational
+  sales
+  inventory
+  human_resource
+  marketing
+}
+
+enum InputStatus {
+  draft
+  submitted
+  analyzed
+}
+
+enum HealthStatus {
+  critical
+  warning
+  stable
+  good
+  excellent
+}
+
+enum ImpactLevel {
+  low
+  medium
+  high
+  critical
+}
+
+enum EffortLevel {
+  easy
+  moderate
+  challenging
+}
+
+model User {
+  id                   String    @id @default(uuid())
+  email                String    @unique
+  passwordHash         String    @map("password_hash")
+  fullName             String    @map("full_name")
+  role                 UserRole  @default(user)
+  isVerified           Boolean   @default(false) @map("is_verified")
+  verificationToken    String?   @map("verification_token")
+  resetPasswordToken   String?   @map("reset_password_token")
+  resetPasswordExpires DateTime? @map("reset_password_expires")
+  lastLoginAt          DateTime? @map("last_login_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  businessProfile  BusinessProfile?
+  analysisHistory  AnalysisHistory[]
+
+  @@map("users")
+}
+
+model BusinessProfile {
+  id                  String        @id @default(uuid())
+  userId              String        @unique @map("user_id")
+  businessName        String        @map("business_name")
+  businessType        BusinessType  @map("business_type")
+  industrySector      String        @map("industry_sector")
+  businessScale       BusinessScale @map("business_scale")
+  employeeCount       Int           @map("employee_count")
+  monthlyRevenueRange RevenueRange  @map("monthly_revenue_range")
+  operationalCostRange RevenueRange? @map("operational_cost_range")
+  locationCity        String        @map("location_city")
+  locationProvince    String        @map("location_province")
+  establishedYear     Int           @map("established_year")
+  businessDescription String?       @map("business_description")
+  mainProducts        String?       @map("main_products")
+  targetMarket        String?       @map("target_market")
+  hasOnlinePresence   Boolean       @default(false) @map("has_online_presence")
+  onlinePlatforms     String[]      @map("online_platforms")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  processInputs  ProcessInput[]
+
+  @@map("business_profiles")
+}
+
+model ProcessInput {
+  id                 String      @id @default(uuid())
+  businessProfileId  String      @map("business_profile_id")
+  inputDate          DateTime    @default(now()) @map("input_date") @db.Date
+  periodStart        DateTime    @map("period_start") @db.Date
+  periodEnd          DateTime    @map("period_end") @db.Date
+  periodType         String      @map("period_type")
+  status             InputStatus @default(draft)
+  notes              String?
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  businessProfile      BusinessProfile       @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+  processInputDetails  ProcessInputDetail[]
+  analysisResult       AnalysisResult?
+
+  @@map("process_inputs")
+}
+
+model ProcessInputDetail {
+  id               String          @id @default(uuid())
+  processInputId   String          @map("process_input_id")
+  category         ProcessCategory
+  subcategory      String?
+  metricName       String          @map("metric_name")
+  metricValue      Decimal         @map("metric_value") @db.Decimal(15, 2)
+  metricUnit       String          @map("metric_unit")
+  metricDescription String?        @map("metric_description")
+  notes            String?
+  createdAt        DateTime        @default(now()) @map("created_at")
+
+  processInput ProcessInput @relation(fields: [processInputId], references: [id], onDelete: Cascade)
+
+  @@map("process_input_details")
+}
+
+model AnalysisResult {
+  id                String       @id @default(uuid())
+  processInputId    String       @unique @map("process_input_id")
+  overallScore      Decimal      @map("overall_score") @db.Decimal(5, 2)
+  financialScore    Decimal?     @map("financial_score") @db.Decimal(5, 2)
+  operationalScore  Decimal?     @map("operational_score") @db.Decimal(5, 2)
+  salesScore        Decimal?     @map("sales_score") @db.Decimal(5, 2)
+  inventoryScore    Decimal?     @map("inventory_score") @db.Decimal(5, 2)
+  healthStatus      HealthStatus @map("health_status")
+  clusterLabel      String?      @map("cluster_label")
+  clusterDescription String?     @map("cluster_description")
+  identifiedIssues  Json?        @map("identified_issues")
+  strengthAreas     Json?        @map("strength_areas")
+  analysisSummary   String       @map("analysis_summary")
+  rawAiResponse     Json         @map("raw_ai_response")
+  aiModelVersion    String       @map("ai_model_version")
+  processingTimeMs  Int?         @map("processing_time_ms")
+  analyzedAt        DateTime     @default(now()) @map("analyzed_at")
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  processInput     ProcessInput      @relation(fields: [processInputId], references: [id], onDelete: Cascade)
+  recommendations  Recommendation[]
+  analysisHistory  AnalysisHistory[]
+
+  @@map("analysis_results")
+}
+
+model Recommendation {
+  id                 String      @id @default(uuid())
+  analysisResultId   String      @map("analysis_result_id")
+  priorityOrder      Int         @map("priority_order")
+  category           ProcessCategory
+  title              String
+  description        String
+  actionSteps        Json        @map("action_steps")
+  expectedImpact     ImpactLevel @map("expected_impact")
+  estimatedEffort    EffortLevel @map("estimated_effort")
+  estimatedTimeframe String?     @map("estimated_timeframe")
+  relatedMetrics     String[]    @map("related_metrics")
+  isImplemented      Boolean     @default(false) @map("is_implemented")
+  implementedAt      DateTime?   @map("implemented_at")
+  implementationNotes String?    @map("implementation_notes")
+  createdAt          DateTime    @default(now()) @map("created_at")
+
+  analysisResult AnalysisResult @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
+
+  @@map("recommendations")
+}
+
+model AnalysisHistory {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  analysisResultId String?  @map("analysis_result_id")
+  actionType       String   @map("action_type")
+  actionDetails    Json?    @map("action_details")
+  ipAddress        String?  @map("ip_address")
+  userAgent        String?  @map("user_agent")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analysisResult AnalysisResult? @relation(fields: [analysisResultId], references: [id], onDelete: SetNull)
+
+  @@map("analysis_history")
+}
+```
+
+---
+
+## KESIMPULAN PHASE 3
+
+Dokumen ini telah menyajikan desain database yang komprehensif untuk BizFlow AI:
+
+✅ **7 Tabel Core** dengan struktur lengkap:
+- `users` - Manajemen akun pengguna
+- `business_profiles` - Profil bisnis UMKM
+- `process_inputs` - Header input data proses
+- `process_input_details` - Detail metrik proses bisnis
+- `analysis_results` - Hasil analisis AI
+- `recommendations` - Rekomendasi perbaikan
+- `analysis_history` - Audit trail
+
+✅ **ERD** yang menunjukkan relasi antar tabel dengan jelas
+
+✅ **Penjelasan fungsi** setiap tabel dan alasan desain
+
+✅ **Constraints dan Indexes** untuk integritas dan performa
+
+✅ **Prisma Schema** siap untuk implementasi
+
+---
+
+> **⛔ AKHIR PHASE 3**

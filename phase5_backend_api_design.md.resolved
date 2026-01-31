@@ -1,0 +1,1576 @@
+# PHASE 5 — BACKEND & API DESIGN
+## BizFlow AI: AI-Based Business Process Analyzer for UMKM
+
+---
+
+## 1. ARSITEKTUR BACKEND
+
+### 1.1 Clean Architecture
+
+Backend BizFlow AI mengadopsi **Clean Architecture** untuk memastikan maintainability, testability, dan separation of concerns.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CLEAN ARCHITECTURE                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                    PRESENTATION LAYER                               │   │
+│   │                      (Controllers)                                  │   │
+│   │                                                                     │   │
+│   │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐     │   │
+│   │   │  Auth    │ │  User    │ │ Business │ │    Analysis      │     │   │
+│   │   │Controller│ │Controller│ │Controller│ │   Controller     │     │   │
+│   │   └────┬─────┘ └────┬─────┘ └────┬─────┘ └────────┬─────────┘     │   │
+│   │        │            │            │                │               │   │
+│   └────────┼────────────┼────────────┼────────────────┼───────────────┘   │
+│            │            │            │                │                    │
+│            ▼            ▼            ▼                ▼                    │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                    APPLICATION LAYER                                │   │
+│   │                       (Use Cases)                                   │   │
+│   │                                                                     │   │
+│   │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐     │   │
+│   │   │  Auth    │ │  User    │ │ Business │ │    Analysis      │     │   │
+│   │   │ Service  │ │ Service  │ │ Service  │ │    Service       │     │   │
+│   │   └────┬─────┘ └────┬─────┘ └────┬─────┘ └────────┬─────────┘     │   │
+│   │        │            │            │                │               │   │
+│   └────────┼────────────┼────────────┼────────────────┼───────────────┘   │
+│            │            │            │                │                    │
+│            ▼            ▼            ▼                ▼                    │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                      DOMAIN LAYER                                   │   │
+│   │                    (Entities & Rules)                               │   │
+│   │                                                                     │   │
+│   │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐     │   │
+│   │   │   User   │ │ Business │ │ Process  │ │    Analysis      │     │   │
+│   │   │  Entity  │ │ Profile  │ │  Input   │ │    Result        │     │   │
+│   │   └──────────┘ └──────────┘ └──────────┘ └──────────────────┘     │   │
+│   │                                                                     │   │
+│   └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                   INFRASTRUCTURE LAYER                              │   │
+│   │              (External Interfaces & Implementations)                │   │
+│   │                                                                     │   │
+│   │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐     │   │
+│   │   │  Prisma  │ │   AI     │ │  Email   │ │   External       │     │   │
+│   │   │   ORM    │ │  Client  │ │ Service  │ │   Services       │     │   │
+│   │   └──────────┘ └──────────┘ └──────────┘ └──────────────────┘     │   │
+│   │                                                                     │   │
+│   └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 1.2 Struktur Folder Backend
+
+```
+backend/
+├── src/
+│   ├── controllers/          # Presentation Layer
+│   │   ├── auth.controller.ts
+│   │   ├── user.controller.ts
+│   │   ├── business.controller.ts
+│   │   ├── process.controller.ts
+│   │   ├── analysis.controller.ts
+│   │   └── admin.controller.ts
+│   │
+│   ├── services/             # Application Layer
+│   │   ├── auth.service.ts
+│   │   ├── user.service.ts
+│   │   ├── business.service.ts
+│   │   ├── process.service.ts
+│   │   ├── analysis.service.ts
+│   │   └── admin.service.ts
+│   │
+│   ├── repositories/         # Data Access Layer
+│   │   ├── user.repository.ts
+│   │   ├── business.repository.ts
+│   │   ├── process.repository.ts
+│   │   └── analysis.repository.ts
+│   │
+│   ├── entities/             # Domain Entities
+│   │   ├── user.entity.ts
+│   │   ├── business-profile.entity.ts
+│   │   ├── process-input.entity.ts
+│   │   └── analysis-result.entity.ts
+│   │
+│   ├── middlewares/          # Express Middlewares
+│   │   ├── auth.middleware.ts
+│   │   ├── validation.middleware.ts
+│   │   ├── error.middleware.ts
+│   │   └── rate-limit.middleware.ts
+│   │
+│   ├── schemas/              # Zod Validation Schemas
+│   │   ├── auth.schema.ts
+│   │   ├── user.schema.ts
+│   │   ├── business.schema.ts
+│   │   ├── process.schema.ts
+│   │   └── analysis.schema.ts
+│   │
+│   ├── utils/                # Utilities
+│   │   ├── jwt.util.ts
+│   │   ├── hash.util.ts
+│   │   ├── response.util.ts
+│   │   └── ai-client.util.ts
+│   │
+│   ├── config/               # Configuration
+│   │   ├── database.ts
+│   │   ├── env.ts
+│   │   └── constants.ts
+│   │
+│   ├── routes/               # Route Definitions
+│   │   ├── index.ts
+│   │   ├── auth.routes.ts
+│   │   ├── user.routes.ts
+│   │   ├── business.routes.ts
+│   │   ├── process.routes.ts
+│   │   ├── analysis.routes.ts
+│   │   └── admin.routes.ts
+│   │
+│   ├── types/                # TypeScript Types
+│   │   ├── express.d.ts
+│   │   ├── api.types.ts
+│   │   └── ai.types.ts
+│   │
+│   └── app.ts                # Express App Setup
+│
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+│
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+├── .env.example
+├── package.json
+└── tsconfig.json
+```
+
+---
+
+## 2. REST API SPECIFICATION
+
+### 2.1 API Base URL
+
+```
+Production:  https://api.bizflow-ai.com/api/v1
+Development: http://localhost:3001/api/v1
+```
+
+### 2.2 Standard Response Format
+
+#### Success Response
+
+```typescript
+interface SuccessResponse<T> {
+  success: true;
+  data: T;
+  message: string;
+  timestamp: string;
+  requestId: string;
+}
+
+// Example
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "fullName": "John Doe"
+  },
+  "message": "User retrieved successfully",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "requestId": "req_abc123"
+}
+```
+
+#### Error Response
+
+```typescript
+interface ErrorResponse {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: Record<string, string[]>;
+  };
+  timestamp: string;
+  requestId: string;
+}
+
+// Example
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Input validation failed",
+    "details": {
+      "email": ["Invalid email format"],
+      "password": ["Password must be at least 8 characters"]
+    }
+  },
+  "timestamp": "2024-01-15T10:30:00Z",
+  "requestId": "req_abc123"
+}
+```
+
+### 2.3 HTTP Status Codes
+
+| Code | Usage |
+|------|-------|
+| `200` | Success - GET, PUT, PATCH |
+| `201` | Created - POST |
+| `204` | No Content - DELETE |
+| `400` | Bad Request - Validation Error |
+| `401` | Unauthorized - Missing/Invalid Token |
+| `403` | Forbidden - Insufficient Permissions |
+| `404` | Not Found - Resource Not Found |
+| `409` | Conflict - Duplicate Resource |
+| `429` | Too Many Requests - Rate Limited |
+| `500` | Internal Server Error |
+
+---
+
+## 3. API ENDPOINTS
+
+### 3.1 Authentication Endpoints
+
+#### `POST /auth/register`
+
+Mendaftarkan user baru.
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecureP@ss123",
+  "fullName": "Budi Santoso"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "fullName": "Budi Santoso",
+    "role": "user",
+    "isVerified": false,
+    "createdAt": "2024-01-15T10:30:00Z"
+  },
+  "message": "Registration successful. Please verify your email."
+}
+```
+
+---
+
+#### `POST /auth/login`
+
+Login dan mendapatkan access token.
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecureP@ss123"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "uuid",
+      "email": "user@example.com",
+      "fullName": "Budi Santoso",
+      "role": "user"
+    },
+    "tokens": {
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "expiresIn": 3600
+    }
+  },
+  "message": "Login successful"
+}
+```
+
+---
+
+#### `POST /auth/refresh`
+
+Refresh access token menggunakan refresh token.
+
+**Request Body:**
+```json
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600
+  },
+  "message": "Token refreshed successfully"
+}
+```
+
+---
+
+#### `POST /auth/logout`
+
+Logout dan invalidate refresh token.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Logout successful"
+}
+```
+
+---
+
+#### `POST /auth/forgot-password`
+
+Request password reset.
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "If the email exists, a reset link has been sent"
+}
+```
+
+---
+
+#### `POST /auth/reset-password`
+
+Reset password dengan token.
+
+**Request Body:**
+```json
+{
+  "token": "reset_token_from_email",
+  "password": "NewSecureP@ss123"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Password reset successful"
+}
+```
+
+---
+
+### 3.2 User Endpoints
+
+#### `GET /users/me`
+
+Get current user profile.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "fullName": "Budi Santoso",
+    "role": "user",
+    "isVerified": true,
+    "lastLoginAt": "2024-01-15T10:30:00Z",
+    "createdAt": "2024-01-01T00:00:00Z"
+  },
+  "message": "User profile retrieved successfully"
+}
+```
+
+---
+
+#### `PUT /users/me`
+
+Update current user profile.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:**
+```json
+{
+  "fullName": "Budi Santoso Wijaya"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "fullName": "Budi Santoso Wijaya",
+    "updatedAt": "2024-01-15T10:35:00Z"
+  },
+  "message": "Profile updated successfully"
+}
+```
+
+---
+
+#### `PUT /users/me/password`
+
+Change password.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:**
+```json
+{
+  "currentPassword": "OldP@ssword123",
+  "newPassword": "NewSecureP@ss456"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Password changed successfully"
+}
+```
+
+---
+
+### 3.3 Business Profile Endpoints
+
+#### `GET /business-profile`
+
+Get user's business profile.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "businessName": "Warung Makan Barokah",
+    "businessType": "individual",
+    "industrySector": "food_beverage",
+    "businessScale": "small",
+    "employeeCount": 8,
+    "monthlyRevenueRange": "50m_100m",
+    "locationCity": "Bandung",
+    "locationProvince": "Jawa Barat",
+    "establishedYear": 2021,
+    "businessDescription": "Warung makan dengan menu masakan rumahan",
+    "mainProducts": "Nasi, Lauk Pauk, Minuman",
+    "hasOnlinePresence": true,
+    "onlinePlatforms": ["GoFood", "GrabFood"],
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-10T00:00:00Z"
+  },
+  "message": "Business profile retrieved successfully"
+}
+```
+
+---
+
+#### `POST /business-profile`
+
+Create business profile (first time setup).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:**
+```json
+{
+  "businessName": "Warung Makan Barokah",
+  "businessType": "individual",
+  "industrySector": "food_beverage",
+  "businessScale": "small",
+  "employeeCount": 8,
+  "monthlyRevenueRange": "50m_100m",
+  "locationCity": "Bandung",
+  "locationProvince": "Jawa Barat",
+  "establishedYear": 2021,
+  "businessDescription": "Warung makan dengan menu masakan rumahan",
+  "mainProducts": "Nasi, Lauk Pauk, Minuman",
+  "targetMarket": "Karyawan dan mahasiswa",
+  "hasOnlinePresence": true,
+  "onlinePlatforms": ["GoFood", "GrabFood"]
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "businessName": "Warung Makan Barokah",
+    ...
+  },
+  "message": "Business profile created successfully"
+}
+```
+
+---
+
+#### `PUT /business-profile`
+
+Update business profile.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:** (partial update supported)
+```json
+{
+  "employeeCount": 10,
+  "monthlyRevenueRange": "100m_300m"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "employeeCount": 10,
+    "monthlyRevenueRange": "100m_300m",
+    "updatedAt": "2024-01-15T10:40:00Z"
+  },
+  "message": "Business profile updated successfully"
+}
+```
+
+---
+
+### 3.4 Process Input Endpoints
+
+#### `GET /process-inputs`
+
+Get list of all process inputs.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Query Parameters:**
+- `page` (default: 1)
+- `limit` (default: 10, max: 50)
+- `status` (optional: draft, submitted, analyzed)
+- `sortBy` (optional: createdAt, periodStart)
+- `sortOrder` (optional: asc, desc)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "uuid",
+        "inputDate": "2024-01-15",
+        "periodStart": "2024-01-01",
+        "periodEnd": "2024-01-31",
+        "periodType": "monthly",
+        "status": "analyzed",
+        "createdAt": "2024-01-15T10:00:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalItems": 25,
+      "totalPages": 3
+    }
+  },
+  "message": "Process inputs retrieved successfully"
+}
+```
+
+---
+
+#### `GET /process-inputs/:id`
+
+Get specific process input with details.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "inputDate": "2024-01-15",
+    "periodStart": "2024-01-01",
+    "periodEnd": "2024-01-31",
+    "periodType": "monthly",
+    "status": "analyzed",
+    "notes": "Data bulan Januari 2024",
+    "details": [
+      {
+        "id": "uuid",
+        "category": "financial",
+        "metricName": "total_revenue",
+        "metricValue": 82500000,
+        "metricUnit": "IDR"
+      },
+      {
+        "id": "uuid",
+        "category": "financial",
+        "metricName": "total_expense",
+        "metricValue": 71000000,
+        "metricUnit": "IDR"
+      }
+    ],
+    "analysisResult": {
+      "id": "uuid",
+      "overallScore": 72.5,
+      "healthStatus": "good",
+      "analyzedAt": "2024-01-15T10:30:00Z"
+    }
+  },
+  "message": "Process input retrieved successfully"
+}
+```
+
+---
+
+#### `POST /process-inputs`
+
+Create new process input with details.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:**
+```json
+{
+  "periodStart": "2024-01-01",
+  "periodEnd": "2024-01-31",
+  "periodType": "monthly",
+  "notes": "Data bulan Januari 2024",
+  "details": [
+    {
+      "category": "financial",
+      "metricName": "total_revenue",
+      "metricValue": 82500000,
+      "metricUnit": "IDR",
+      "notes": "Pendapatan dari semua channel"
+    },
+    {
+      "category": "financial",
+      "metricName": "total_expense",
+      "metricValue": 71000000,
+      "metricUnit": "IDR"
+    },
+    {
+      "category": "financial",
+      "metricName": "cost_of_goods_sold",
+      "metricValue": 45000000,
+      "metricUnit": "IDR"
+    },
+    {
+      "category": "operational",
+      "metricName": "production_output_units",
+      "metricValue": 1500,
+      "metricUnit": "units"
+    },
+    {
+      "category": "sales",
+      "metricName": "total_transactions",
+      "metricValue": 450,
+      "metricUnit": "transactions"
+    },
+    {
+      "category": "inventory",
+      "metricName": "ending_stock_value",
+      "metricValue": 12000000,
+      "metricUnit": "IDR"
+    }
+  ],
+  "submitForAnalysis": false
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "draft",
+    "detailsCount": 6,
+    "createdAt": "2024-01-15T10:00:00Z"
+  },
+  "message": "Process input created successfully"
+}
+```
+
+---
+
+#### `PUT /process-inputs/:id`
+
+Update process input (only if status is draft).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:** (partial update)
+```json
+{
+  "notes": "Updated notes",
+  "details": [
+    {
+      "category": "financial",
+      "metricName": "total_revenue",
+      "metricValue": 85000000,
+      "metricUnit": "IDR"
+    }
+  ]
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "draft",
+    "updatedAt": "2024-01-15T10:45:00Z"
+  },
+  "message": "Process input updated successfully"
+}
+```
+
+---
+
+#### `DELETE /process-inputs/:id`
+
+Delete process input (only if status is draft).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (204):** No Content
+
+---
+
+#### `POST /process-inputs/:id/submit`
+
+Submit process input for analysis.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "submitted",
+    "submittedAt": "2024-01-15T10:50:00Z"
+  },
+  "message": "Process input submitted for analysis"
+}
+```
+
+---
+
+### 3.5 Analysis Endpoints
+
+#### `POST /analysis/:processInputId`
+
+Trigger AI analysis for a process input.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (202):** Accepted - Analysis started
+```json
+{
+  "success": true,
+  "data": {
+    "analysisId": "uuid",
+    "status": "processing",
+    "estimatedTime": 10
+  },
+  "message": "Analysis started. Please check status."
+}
+```
+
+---
+
+#### `GET /analysis/:analysisId/status`
+
+Check analysis status (polling).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "analysisId": "uuid",
+    "status": "completed",
+    "progress": 100,
+    "completedAt": "2024-01-15T10:31:00Z"
+  },
+  "message": "Analysis completed"
+}
+```
+
+---
+
+#### `GET /analysis/:analysisId`
+
+Get analysis result.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "processInputId": "uuid",
+    "overallScore": 72.5,
+    "categoryScores": {
+      "financial": 68.0,
+      "operational": 78.5,
+      "sales": 75.0,
+      "inventory": 65.5
+    },
+    "healthStatus": "good",
+    "clusterProfile": {
+      "label": "Balanced Performer",
+      "description": "Bisnis dengan performa seimbang..."
+    },
+    "identifiedIssues": [
+      {
+        "category": "inventory",
+        "severity": "high",
+        "title": "High Stockout Frequency",
+        "description": "Terlalu sering kehabisan stok"
+      }
+    ],
+    "strengthAreas": [
+      {
+        "category": "operational",
+        "title": "High On-Time Delivery",
+        "description": "Tingkat pengiriman tepat waktu 94.7%"
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "uuid",
+        "priority": 1,
+        "category": "inventory",
+        "title": "Perbaiki Manajemen Stok",
+        "description": "Implementasikan sistem safety stock",
+        "actionSteps": [...],
+        "expectedImpact": "high",
+        "estimatedEffort": "easy",
+        "isImplemented": false
+      }
+    ],
+    "analysisSummary": "Bisnis Anda berada dalam kondisi BAIK...",
+    "analyzedAt": "2024-01-15T10:31:00Z"
+  },
+  "message": "Analysis result retrieved successfully"
+}
+```
+
+---
+
+#### `GET /analysis/history`
+
+Get analysis history for current user.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Query Parameters:**
+- `page` (default: 1)
+- `limit` (default: 10)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "uuid",
+        "overallScore": 72.5,
+        "healthStatus": "good",
+        "periodStart": "2024-01-01",
+        "periodEnd": "2024-01-31",
+        "analyzedAt": "2024-01-15T10:31:00Z"
+      },
+      {
+        "id": "uuid",
+        "overallScore": 68.5,
+        "healthStatus": "stable",
+        "periodStart": "2023-12-01",
+        "periodEnd": "2023-12-31",
+        "analyzedAt": "2024-01-02T08:15:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalItems": 5,
+      "totalPages": 1
+    }
+  },
+  "message": "Analysis history retrieved successfully"
+}
+```
+
+---
+
+#### `PATCH /analysis/:analysisId/recommendations/:recommendationId`
+
+Mark recommendation as implemented.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Request Body:**
+```json
+{
+  "isImplemented": true,
+  "implementationNotes": "Sudah implementasi safety stock untuk 10 produk utama"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "isImplemented": true,
+    "implementedAt": "2024-02-01T10:00:00Z"
+  },
+  "message": "Recommendation status updated"
+}
+```
+
+---
+
+#### `GET /analysis/:analysisId/report`
+
+Download analysis report as PDF.
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):** Binary PDF file with headers:
+```
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="bizflow-report-2024-01.pdf"
+```
+
+---
+
+### 3.6 Admin Endpoints
+
+#### `GET /admin/users`
+
+Get all users (admin only).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Query Parameters:**
+- `page`, `limit`, `search`, `role`, `isVerified`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "items": [...],
+    "pagination": {...}
+  }
+}
+```
+
+---
+
+#### `GET /admin/analytics`
+
+Get system analytics (admin only).
+
+**Headers:** `Authorization: Bearer <accessToken>`
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "totalUsers": 1250,
+    "activeUsers": 890,
+    "totalAnalyses": 5420,
+    "analysesThisMonth": 320,
+    "averageHealthScore": 65.8,
+    "healthDistribution": {
+      "critical": 45,
+      "warning": 180,
+      "stable": 420,
+      "good": 280,
+      "excellent": 75
+    },
+    "industryBreakdown": {
+      "food_beverage": 450,
+      "retail": 380,
+      "services": 280,
+      "other": 140
+    }
+  }
+}
+```
+
+---
+
+## 4. AUTHENTICATION FLOW
+
+### 4.1 JWT Token Strategy
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      JWT AUTHENTICATION FLOW                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   ┌──────────┐          ┌──────────┐          ┌──────────┐                │
+│   │  Client  │          │  Backend │          │ Database │                │
+│   └────┬─────┘          └────┬─────┘          └────┬─────┘                │
+│        │                     │                     │                       │
+│        │  POST /auth/login   │                     │                       │
+│        │  {email, password}  │                     │                       │
+│        │────────────────────►│                     │                       │
+│        │                     │   Verify user       │                       │
+│        │                     │────────────────────►│                       │
+│        │                     │◄────────────────────│                       │
+│        │                     │                     │                       │
+│        │                     │   Generate tokens   │                       │
+│        │                     │   - Access (15min)  │                       │
+│        │                     │   - Refresh (7days) │                       │
+│        │◄────────────────────│                     │                       │
+│        │  {accessToken,      │                     │                       │
+│        │   refreshToken}     │                     │                       │
+│        │                     │                     │                       │
+│        │═══════════════════════════════════════════│                       │
+│        │                     │                     │                       │
+│        │  GET /api/resource  │                     │                       │
+│        │  Authorization:     │                     │                       │
+│        │  Bearer <access>    │                     │                       │
+│        │────────────────────►│                     │                       │
+│        │                     │   Verify JWT        │                       │
+│        │                     │   Extract userId    │                       │
+│        │◄────────────────────│                     │                       │
+│        │  {resource data}    │                     │                       │
+│        │                     │                     │                       │
+│        │═══════════════════════════════════════════│                       │
+│        │                     │                     │                       │
+│        │  POST /auth/refresh │                     │                       │
+│        │  {refreshToken}     │  (when access      │                       │
+│        │────────────────────►│   token expired)   │                       │
+│        │                     │                     │                       │
+│        │◄────────────────────│                     │                       │
+│        │  {new accessToken}  │                     │                       │
+│        │                     │                     │                       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Token Configuration
+
+```typescript
+// JWT Configuration
+const JWT_CONFIG = {
+  accessToken: {
+    secret: process.env.JWT_ACCESS_SECRET,
+    expiresIn: '15m',  // 15 minutes
+  },
+  refreshToken: {
+    secret: process.env.JWT_REFRESH_SECRET,
+    expiresIn: '7d',   // 7 days
+  }
+};
+
+// Token Payload
+interface TokenPayload {
+  userId: string;
+  email: string;
+  role: 'user' | 'admin';
+  iat: number;
+  exp: number;
+}
+```
+
+---
+
+## 5. VALIDATION
+
+### 5.1 Zod Schemas
+
+```typescript
+// schemas/auth.schema.ts
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+  email: z
+    .string()
+    .email('Invalid email format')
+    .max(255, 'Email too long'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(100, 'Password too long')
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/,
+      'Password must contain uppercase, lowercase, number, and special character'
+    ),
+  fullName: z
+    .string()
+    .min(2, 'Name must be at least 2 characters')
+    .max(100, 'Name too long')
+});
+
+export const loginSchema = z.object({
+  email: z.string().email('Invalid email format'),
+  password: z.string().min(1, 'Password is required')
+});
+```
+
+```typescript
+// schemas/business.schema.ts
+import { z } from 'zod';
+
+export const businessProfileSchema = z.object({
+  businessName: z.string().min(2).max(200),
+  businessType: z.enum(['individual', 'cv', 'pt', 'ud', 'cooperative', 'other']),
+  industrySector: z.string().min(1).max(100),
+  businessScale: z.enum(['micro', 'small', 'medium']),
+  employeeCount: z.number().int().min(0).max(10000),
+  monthlyRevenueRange: z.enum([
+    'below_10m', '10m_50m', '50m_100m', 
+    '100m_300m', '300m_500m', 'above_500m'
+  ]),
+  locationCity: z.string().min(1).max(100),
+  locationProvince: z.string().min(1).max(100),
+  establishedYear: z.number().int().min(1900).max(new Date().getFullYear()),
+  businessDescription: z.string().max(1000).optional(),
+  mainProducts: z.string().max(500).optional(),
+  targetMarket: z.string().max(200).optional(),
+  hasOnlinePresence: z.boolean().default(false),
+  onlinePlatforms: z.array(z.string()).optional()
+});
+```
+
+```typescript
+// schemas/process.schema.ts
+import { z } from 'zod';
+
+const metricDetailSchema = z.object({
+  category: z.enum([
+    'financial', 'operational', 'sales', 
+    'inventory', 'human_resource', 'marketing'
+  ]),
+  subcategory: z.string().optional(),
+  metricName: z.string().min(1).max(100),
+  metricValue: z.number(),
+  metricUnit: z.string().min(1).max(50),
+  metricDescription: z.string().max(500).optional(),
+  notes: z.string().max(500).optional()
+});
+
+export const createProcessInputSchema = z.object({
+  periodStart: z.string().datetime(),
+  periodEnd: z.string().datetime(),
+  periodType: z.enum(['weekly', 'monthly', 'quarterly']),
+  notes: z.string().max(1000).optional(),
+  details: z.array(metricDetailSchema).min(1, 'At least one metric required'),
+  submitForAnalysis: z.boolean().default(false)
+}).refine(
+  data => new Date(data.periodStart) < new Date(data.periodEnd),
+  { message: 'Period start must be before period end' }
+);
+```
+
+### 5.2 Validation Middleware
+
+```typescript
+// middlewares/validation.middleware.ts
+import { Request, Response, NextFunction } from 'express';
+import { ZodSchema, ZodError } from 'zod';
+
+export const validate = (schema: ZodSchema) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      schema.parse(req.body);
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const details: Record<string, string[]> = {};
+        error.errors.forEach(err => {
+          const path = err.path.join('.');
+          if (!details[path]) details[path] = [];
+          details[path].push(err.message);
+        });
+        
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Input validation failed',
+            details
+          },
+          timestamp: new Date().toISOString(),
+          requestId: req.id
+        });
+      }
+      next(error);
+    }
+  };
+};
+```
+
+---
+
+## 6. ERROR HANDLING
+
+### 6.1 Error Codes
+
+```typescript
+// utils/error-codes.ts
+
+export const ErrorCodes = {
+  // Authentication Errors (1xxx)
+  AUTH_INVALID_CREDENTIALS: { code: 'AUTH_1001', status: 401 },
+  AUTH_TOKEN_EXPIRED: { code: 'AUTH_1002', status: 401 },
+  AUTH_TOKEN_INVALID: { code: 'AUTH_1003', status: 401 },
+  AUTH_UNAUTHORIZED: { code: 'AUTH_1004', status: 403 },
+  AUTH_EMAIL_NOT_VERIFIED: { code: 'AUTH_1005', status: 403 },
+  
+  // User Errors (2xxx)
+  USER_NOT_FOUND: { code: 'USER_2001', status: 404 },
+  USER_ALREADY_EXISTS: { code: 'USER_2002', status: 409 },
+  USER_INVALID_PASSWORD: { code: 'USER_2003', status: 400 },
+  
+  // Business Profile Errors (3xxx)
+  BUSINESS_NOT_FOUND: { code: 'BUSINESS_3001', status: 404 },
+  BUSINESS_ALREADY_EXISTS: { code: 'BUSINESS_3002', status: 409 },
+  
+  // Process Input Errors (4xxx)
+  PROCESS_NOT_FOUND: { code: 'PROCESS_4001', status: 404 },
+  PROCESS_ALREADY_ANALYZED: { code: 'PROCESS_4002', status: 400 },
+  PROCESS_INVALID_STATUS: { code: 'PROCESS_4003', status: 400 },
+  
+  // Analysis Errors (5xxx)
+  ANALYSIS_NOT_FOUND: { code: 'ANALYSIS_5001', status: 404 },
+  ANALYSIS_FAILED: { code: 'ANALYSIS_5002', status: 500 },
+  ANALYSIS_IN_PROGRESS: { code: 'ANALYSIS_5003', status: 409 },
+  
+  // Validation Errors (6xxx)
+  VALIDATION_ERROR: { code: 'VALIDATION_6001', status: 400 },
+  
+  // Server Errors (9xxx)
+  INTERNAL_ERROR: { code: 'SERVER_9001', status: 500 },
+  DATABASE_ERROR: { code: 'SERVER_9002', status: 500 },
+  AI_SERVICE_ERROR: { code: 'SERVER_9003', status: 503 },
+  RATE_LIMIT_EXCEEDED: { code: 'SERVER_9004', status: 429 }
+} as const;
+```
+
+### 6.2 Global Error Handler
+
+```typescript
+// middlewares/error.middleware.ts
+import { Request, Response, NextFunction } from 'express';
+import { AppError } from '../utils/app-error';
+
+export const errorHandler = (
+  err: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  // Log error
+  console.error(`[${req.id}] Error:`, err);
+  
+  // Handle known AppError
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      error: {
+        code: err.code,
+        message: err.message,
+        details: err.details
+      },
+      timestamp: new Date().toISOString(),
+      requestId: req.id
+    });
+  }
+  
+  // Handle unknown errors
+  return res.status(500).json({
+    success: false,
+    error: {
+      code: 'SERVER_9001',
+      message: 'An unexpected error occurred'
+    },
+    timestamp: new Date().toISOString(),
+    requestId: req.id
+  });
+};
+```
+
+---
+
+## 7. RATE LIMITING
+
+### 7.1 Rate Limit Configuration
+
+```typescript
+// middlewares/rate-limit.middleware.ts
+import rateLimit from 'express-rate-limit';
+
+// General API rate limit
+export const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // 100 requests per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'SERVER_9004',
+      message: 'Too many requests, please try again later'
+    }
+  }
+});
+
+// Auth endpoints (more strict)
+export const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // 10 requests per window
+  message: {
+    success: false,
+    error: {
+      code: 'SERVER_9004',
+      message: 'Too many authentication attempts'
+    }
+  }
+});
+
+// Analysis endpoints (AI processing intensive)
+export const analysisLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 20, // 20 analyses per hour
+  message: {
+    success: false,
+    error: {
+      code: 'SERVER_9004',
+      message: 'Analysis limit reached. Please try again later.'
+    }
+  }
+});
+```
+
+---
+
+## 8. BACKEND TO AI ENGINE COMMUNICATION
+
+### 8.1 AI Client Utility
+
+```typescript
+// utils/ai-client.util.ts
+import axios, { AxiosInstance } from 'axios';
+
+class AIClient {
+  private client: AxiosInstance;
+  
+  constructor() {
+    this.client = axios.create({
+      baseURL: process.env.AI_ENGINE_URL,
+      timeout: 30000, // 30 seconds
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': process.env.AI_ENGINE_API_KEY
+      }
+    });
+  }
+  
+  async analyze(data: AnalysisInput): Promise<AnalysisOutput> {
+    const response = await this.client.post('/analyze', data);
+    return response.data;
+  }
+  
+  async healthCheck(): Promise<boolean> {
+    try {
+      const response = await this.client.get('/health');
+      return response.status === 200;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export const aiClient = new AIClient();
+```
+
+### 8.2 Analysis Service Integration
+
+```typescript
+// services/analysis.service.ts
+import { aiClient } from '../utils/ai-client.util';
+import { processRepository } from '../repositories/process.repository';
+import { analysisRepository } from '../repositories/analysis.repository';
+
+export class AnalysisService {
+  async triggerAnalysis(processInputId: string, userId: string) {
+    // 1. Get process input with details
+    const processInput = await processRepository.findById(processInputId);
+    
+    // 2. Get business profile
+    const businessProfile = await businessRepository.findByUserId(userId);
+    
+    // 3. Prepare AI input
+    const aiInput = this.prepareAIInput(processInput, businessProfile);
+    
+    // 4. Call AI Engine
+    const aiResult = await aiClient.analyze(aiInput);
+    
+    // 5. Store result
+    const analysisResult = await analysisRepository.create({
+      processInputId,
+      overallScore: aiResult.health_assessment.overall_score,
+      financialScore: aiResult.health_assessment.category_scores.financial,
+      operationalScore: aiResult.health_assessment.category_scores.operational,
+      salesScore: aiResult.health_assessment.category_scores.sales,
+      inventoryScore: aiResult.health_assessment.category_scores.inventory,
+      healthStatus: aiResult.health_assessment.health_status,
+      clusterLabel: aiResult.cluster_profile.cluster_label,
+      clusterDescription: aiResult.cluster_profile.description,
+      identifiedIssues: aiResult.identified_issues,
+      strengthAreas: aiResult.strength_areas,
+      analysisSummary: aiResult.analysis_summary,
+      rawAiResponse: aiResult,
+      aiModelVersion: aiResult.ai_model_version,
+      processingTimeMs: aiResult.processing_time_ms
+    });
+    
+    // 6. Store recommendations
+    for (const rec of aiResult.recommendations) {
+      await recommendationRepository.create({
+        analysisResultId: analysisResult.id,
+        priorityOrder: rec.priority,
+        category: rec.category,
+        title: rec.title,
+        description: rec.description,
+        actionSteps: rec.action_steps,
+        expectedImpact: rec.expected_impact,
+        estimatedEffort: rec.estimated_effort,
+        estimatedTimeframe: rec.estimated_timeframe
+      });
+    }
+    
+    // 7. Update process input status
+    await processRepository.updateStatus(processInputId, 'analyzed');
+    
+    return analysisResult;
+  }
+}
+```
+
+---
+
+## 9. API VERSIONING
+
+```typescript
+// routes/index.ts
+import { Router } from 'express';
+import authRoutes from './auth.routes';
+import userRoutes from './user.routes';
+import businessRoutes from './business.routes';
+import processRoutes from './process.routes';
+import analysisRoutes from './analysis.routes';
+import adminRoutes from './admin.routes';
+
+const router = Router();
+
+// API v1
+const v1Router = Router();
+v1Router.use('/auth', authRoutes);
+v1Router.use('/users', userRoutes);
+v1Router.use('/business-profile', businessRoutes);
+v1Router.use('/process-inputs', processRoutes);
+v1Router.use('/analysis', analysisRoutes);
+v1Router.use('/admin', adminRoutes);
+
+router.use('/v1', v1Router);
+
+// Future: v2
+// router.use('/v2', v2Router);
+
+export default router;
+```
+
+---
+
+## KESIMPULAN PHASE 5
+
+Dokumen ini telah menyajikan desain backend dan API yang komprehensif untuk BizFlow AI:
+
+✅ **Clean Architecture** dengan 4 layer yang jelas  
+✅ **25+ REST API Endpoints** untuk 6 modul (Auth, Users, Business, Process, Analysis, Admin)  
+✅ **Standard Response Format** untuk success dan error  
+✅ **JWT Authentication Flow** dengan access dan refresh token  
+✅ **Zod Validation Schemas** untuk type-safe input validation  
+✅ **Comprehensive Error Handling** dengan error codes dan global handler  
+✅ **Rate Limiting** untuk mencegah abuse  
+✅ **Backend-AI Integration** dengan dedicated AI client  
+✅ **API Versioning** untuk future compatibility  
+
+API dirancang untuk:
+- **Consistency**: Standard response format di semua endpoints
+- **Security**: JWT auth, validation, rate limiting
+- **Developer Experience**: Clear documentation, proper error messages
+- **Maintainability**: Clean architecture, modular structure
+
+---
+
+> **⛔ AKHIR PHASE 5**

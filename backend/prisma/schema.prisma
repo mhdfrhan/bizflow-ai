@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum BusinessType {
+  individual
+  cv
+  pt
+  ud
+  cooperative
+  other
+}
+
+enum BusinessScale {
+  micro
+  small
+  medium
+}
+
+enum RevenueRange {
+  below_10m
+  r_10m_50m    @map("10m_50m")
+  r_50m_100m   @map("50m_100m")
+  r_100m_300m  @map("100m_300m")
+  r_300m_500m  @map("300m_500m")
+  above_500m
+}
+
+enum ProcessCategory {
+  financial
+  operational
+  sales
+  inventory
+  human_resource
+  marketing
+}
+
+enum PeriodType {
+  weekly
+  monthly
+  quarterly
+}
+
+enum ProcessStatus {
+  draft
+  submitted
+  processing
+  analyzed
+  failed
+}
+
+enum HealthStatus {
+  critical
+  warning
+  stable
+  good
+  excellent
+}
+
+enum Severity {
+  low
+  medium
+  high
+}
+
+enum Impact {
+  low
+  medium
+  high
+}
+
+enum Effort {
+  easy
+  moderate
+  hard
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  fullName        String    @map("full_name")
+  role            UserRole  @default(user)
+  isVerified      Boolean   @default(false) @map("is_verified")
+  isActive        Boolean   @default(true) @map("is_active")
+  lastLoginAt     DateTime? @map("last_login_at")
+  refreshToken    String?   @map("refresh_token")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile?
+
+  @@map("users")
+}
+
+model BusinessProfile {
+  id                  String        @id @default(uuid())
+  userId              String        @unique @map("user_id")
+  businessName        String        @map("business_name")
+  businessType        BusinessType  @map("business_type")
+  industrySector      String        @map("industry_sector")
+  businessScale       BusinessScale @map("business_scale")
+  employeeCount       Int           @default(0) @map("employee_count")
+  monthlyRevenueRange RevenueRange  @map("monthly_revenue_range")
+  locationCity        String        @map("location_city")
+  locationProvince    String        @map("location_province")
+  establishedYear     Int           @map("established_year")
+  businessDescription String?       @map("business_description")
+  mainProducts        String?       @map("main_products")
+  targetMarket        String?       @map("target_market")
+  hasOnlinePresence   Boolean       @default(false) @map("has_online_presence")
+  onlinePlatforms     String[]      @map("online_platforms")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  processInputs ProcessInput[]
+
+  @@map("business_profiles")
+}
+
+model ProcessInput {
+  id                String        @id @default(uuid())
+  businessProfileId String        @map("business_profile_id")
+  inputDate         DateTime      @default(now()) @map("input_date")
+  periodStart       DateTime      @map("period_start")
+  periodEnd         DateTime      @map("period_end")
+  periodType        PeriodType    @map("period_type")
+  status            ProcessStatus @default(draft)
+  notes             String?
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile      @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+  details         ProcessInputDetail[]
+  analysisResult  AnalysisResult?
+
+  @@map("process_inputs")
+}
+
+model ProcessInputDetail {
+  id                String          @id @default(uuid())
+  processInputId    String          @map("process_input_id")
+  category          ProcessCategory
+  subcategory       String?
+  metricName        String          @map("metric_name")
+  metricValue       Float           @map("metric_value")
+  metricUnit        String          @map("metric_unit")
+  metricDescription String?         @map("metric_description")
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  processInput ProcessInput @relation(fields: [processInputId], references: [id], onDelete: Cascade)
+
+  @@map("process_input_details")
+}
+
+model AnalysisResult {
+  id               String       @id @default(uuid())
+  processInputId   String       @unique @map("process_input_id")
+  overallScore     Float        @map("overall_score")
+  financialScore   Float        @map("financial_score")
+  operationalScore Float        @map("operational_score")
+  salesScore       Float        @map("sales_score")
+  inventoryScore   Float        @map("inventory_score")
+  healthStatus     HealthStatus @map("health_status")
+  clusterLabel     String       @map("cluster_label")
+  clusterDescription String     @map("cluster_description")
+  identifiedIssues Json         @map("identified_issues")
+  strengthAreas    Json         @map("strength_areas")
+  analysisSummary  String       @map("analysis_summary")
+  rawAiResponse    Json?        @map("raw_ai_response")
+  aiModelVersion   String?      @map("ai_model_version")
+  processingTimeMs Int?         @map("processing_time_ms")
+  analyzedAt       DateTime     @default(now()) @map("analyzed_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  processInput    ProcessInput     @relation(fields: [processInputId], references: [id], onDelete: Cascade)
+  recommendations Recommendation[]
+
+  @@map("analysis_results")
+}
+
+model Recommendation {
+  id                  String   @id @default(uuid())
+  analysisResultId    String   @map("analysis_result_id")
+  priorityOrder       Int      @map("priority_order")
+  category            String
+  title               String
+  description         String
+  actionSteps         Json     @map("action_steps")
+  expectedImpact      Impact   @map("expected_impact")
+  estimatedEffort     Effort   @map("estimated_effort")
+  estimatedTimeframe  String?  @map("estimated_timeframe")
+  isImplemented       Boolean  @default(false) @map("is_implemented")
+  implementedAt       DateTime? @map("implemented_at")
+  implementationNotes String?  @map("implementation_notes")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  analysisResult AnalysisResult @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
+
+  @@map("recommendations")
+}
+
+model AnalysisHistory {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  action          String
+  entityType      String   @map("entity_type")
+  entityId        String   @map("entity_id")
+  details         Json?
+  ipAddress       String?  @map("ip_address")
+  userAgent       String?  @map("user_agent")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("analysis_history")
+}

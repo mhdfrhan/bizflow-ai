@@ -1,0 +1,515 @@
+# PHASE 2 — DESAIN ARSITEKTUR SISTEM
+## BizFlow AI: AI-Based Business Process Analyzer for UMKM
+
+---
+
+## 1. OVERVIEW ARSITEKTUR
+
+### 1.1 Arsitektur High-Level
+
+BizFlow AI mengadopsi **Modern Three-Tier Architecture** dengan penambahan dedicated AI Processing Layer, memastikan separation of concerns yang jelas dan scalability yang optimal.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           BIZFLOW AI ARCHITECTURE                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                      PRESENTATION LAYER                              │   │
+│  │                         (Frontend)                                   │   │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │   │
+│  │  │   Landing    │  │   Dashboard  │  │   Analysis   │              │   │
+│  │  │    Page      │  │    User      │  │   Results    │              │   │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │   │
+│  │                         Next.js + React                              │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                    │                                        │
+│                                    ▼ REST API                               │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                       APPLICATION LAYER                              │   │
+│  │                         (Backend API)                                │   │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │   │
+│  │  │    Auth      │  │   Business   │  │   Analysis   │              │   │
+│  │  │   Module     │  │    Logic     │  │   Handler    │              │   │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │   │
+│  │                       Node.js + Express                              │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                    │                                        │
+│                    ┌───────────────┴───────────────┐                       │
+│                    ▼                               ▼                        │
+│  ┌────────────────────────────┐  ┌────────────────────────────────────┐   │
+│  │      AI PROCESSING LAYER   │  │         DATA LAYER                 │   │
+│  │        (AI Engine)         │  │         (Database)                 │   │
+│  │  ┌──────────────────────┐ │  │  ┌──────────────────────────────┐ │   │
+│  │  │  Preprocessing &     │ │  │  │                              │ │   │
+│  │  │  Feature Engineering │ │  │  │      PostgreSQL              │ │   │
+│  │  ├──────────────────────┤ │  │  │                              │ │   │
+│  │  │  Analysis Engine     │ │  │  │   • Users                    │ │   │
+│  │  │  (Clustering +       │ │  │  │   • Business Profiles        │ │   │
+│  │  │   Classification)    │ │  │  │   • Process Inputs           │ │   │
+│  │  ├──────────────────────┤ │  │  │   • Analysis Results         │ │   │
+│  │  │  Recommendation      │ │  │  │   • Recommendations          │ │   │
+│  │  │  Generator           │ │  │  │                              │ │   │
+│  │  └──────────────────────┘ │  │  └──────────────────────────────┘ │   │
+│  │       Python + FastAPI    │  │                                    │   │
+│  └────────────────────────────┘  └────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 1.2 Arsitektur Pattern
+
+| Pattern | Implementasi | Alasan |
+|---------|--------------|--------|
+| **Layered Architecture** | Separation antara Presentation, Application, AI, dan Data Layer | Maintainability, testability, dan clear responsibility |
+| **RESTful API** | Komunikasi Frontend-Backend via REST | Standar industri, stateless, caching-friendly |
+| **Microservice-Lite** | AI Engine sebagai separate service | AI processing memerlukan runtime berbeda (Python), isolation untuk scaling |
+| **Repository Pattern** | Data access layer abstraction | Decoupling business logic dari data storage |
+
+---
+
+## 2. TECHNOLOGY STACK
+
+### 2.1 Frontend Stack
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      FRONTEND STACK                             │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Framework      :  Next.js 14 (App Router)                    │
+│   UI Library     :  React 18                                   │
+│   Language       :  TypeScript                                 │
+│   Styling        :  Tailwind CSS + Custom CSS                  │
+│   State Mgmt     :  Zustand / React Context                    │
+│   HTTP Client    :  Axios                                      │
+│   Charts         :  Recharts / Chart.js                        │
+│   Form Handling  :  React Hook Form + Zod                      │
+│   Animation      :  Framer Motion                              │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+#### Alasan Pemilihan Frontend:
+
+| Teknologi | Alasan Pemilihan |
+|-----------|------------------|
+| **Next.js 14** | Server-Side Rendering untuk SEO, App Router untuk modern routing, API Routes untuk BFF pattern, optimized performance out-of-the-box |
+| **TypeScript** | Type safety, better developer experience, early error detection, improved maintainability |
+| **Tailwind CSS** | Rapid UI development, utility-first approach, consistent design system, excellent responsive utilities |
+| **Zustand** | Lightweight state management, simpler than Redux, TypeScript-friendly |
+| **Recharts** | Declarative chart components, easy integration dengan React, customizable untuk visualisasi hasil analisis |
+| **Framer Motion** | Smooth animations untuk enhanced UX, declarative API, performance-optimized |
+
+---
+
+### 2.2 Backend Stack
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      BACKEND STACK                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Runtime        :  Node.js 20 LTS                             │
+│   Framework      :  Express.js                                 │
+│   Language       :  TypeScript                                 │
+│   ORM            :  Prisma                                     │
+│   Validation     :  Zod                                        │
+│   Authentication :  JWT + bcrypt                               │
+│   API Docs       :  Swagger/OpenAPI                            │
+│   Testing        :  Jest + Supertest                           │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+#### Alasan Pemilihan Backend:
+
+| Teknologi | Alasan Pemilihan |
+|-----------|------------------|
+| **Node.js 20 LTS** | Non-blocking I/O optimal untuk API, JavaScript ecosystem yang luas, LTS untuk stability |
+| **Express.js** | Minimal dan flexible, well-documented, massive community support, middleware ecosystem yang mature |
+| **Prisma** | Modern ORM dengan type-safety, auto-generated types, excellent migration system, visual database browser |
+| **JWT** | Stateless authentication, industry standard, self-contained tokens untuk scalability |
+| **Zod** | Schema validation yang type-safe, shared validation antara frontend dan backend |
+
+---
+
+### 2.3 AI Engine Stack
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      AI ENGINE STACK                            │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Runtime        :  Python 3.11+                               │
+│   API Framework  :  FastAPI                                    │
+│   ML Libraries   :  scikit-learn, pandas, numpy                │
+│   Clustering     :  K-Means, DBSCAN                            │
+│   Classification :  Random Forest, Gradient Boosting           │
+│   LLM (Optional) :  Google Gemini API                          │
+│   Data Processing:  pandas, numpy                              │
+│   Validation     :  Pydantic                                   │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+#### Alasan Pemilihan AI Stack:
+
+| Teknologi | Alasan Pemilihan |
+|-----------|------------------|
+| **Python** | De facto standard untuk AI/ML, extensive library ecosystem, optimal untuk data processing |
+| **FastAPI** | High-performance async framework, automatic API documentation, Pydantic integration untuk validation |
+| **scikit-learn** | Comprehensive ML library, well-tested algorithms, excellent documentation, production-ready |
+| **K-Means/DBSCAN** | Clustering untuk mengelompokkan karakteristik bisnis serupa |
+| **Random Forest** | Interpretable classification, handles mixed data types, robust terhadap outliers |
+| **Google Gemini API** | Optional LLM untuk natural language recommendation generation, contextual understanding |
+| **pandas/numpy** | Industry standard untuk data manipulation dan numerical computing |
+
+---
+
+### 2.4 Database Stack
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      DATABASE STACK                             │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Primary DB     :  PostgreSQL 15                              │
+│   ORM            :  Prisma                                     │
+│   Migrations     :  Prisma Migrate                             │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+#### Alasan Pemilihan Database:
+
+| Teknologi | Alasan Pemilihan |
+|-----------|------------------|
+| **PostgreSQL** | ACID compliance, JSON support untuk flexible schema, excellent performance, extensibility, industry-proven reliability |
+| **Prisma** | Type-safe database access, automatic migrations, excellent developer experience |
+
+---
+
+### 2.5 Infrastructure & DevOps
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                   INFRASTRUCTURE STACK                          │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Frontend Host  :  Vercel                                     │
+│   Backend Host   :  Railway / Render                           │
+│   AI Engine Host :  Railway / Render                           │
+│   Database Host  :  Railway PostgreSQL / Supabase              │
+│   Version Control:  Git + GitHub                               │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. DIAGRAM ALUR DATA (DATA FLOW)
+
+### 3.1 User Flow — Business Analysis Process
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    DATA FLOW: BUSINESS ANALYSIS PROCESS                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   ┌──────────┐                                                              │
+│   │   USER   │                                                              │
+│   │  (UMKM)  │                                                              │
+│   └────┬─────┘                                                              │
+│        │                                                                    │
+│        ▼ (1) Register/Login                                                 │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                         FRONTEND (Next.js)                          │   │
+│   │                                                                     │   │
+│   │   [Auth Page] ──► [Dashboard] ──► [Input Form] ──► [Result Page]   │   │
+│   │                                                                     │   │
+│   └────────────────────────────┬────────────────────────────────────────┘   │
+│                                │                                            │
+│        ┌───────────────────────┼───────────────────────┐                   │
+│        ▼ (2)                   ▼ (3)                   ▼ (7)               │
+│   ┌─────────┐           ┌───────────┐           ┌───────────┐              │
+│   │  Auth   │           │  Submit   │           │   Fetch   │              │
+│   │ Request │           │  Process  │           │  Results  │              │
+│   │         │           │   Data    │           │           │              │
+│   └────┬────┘           └─────┬─────┘           └─────┬─────┘              │
+│        │                      │                       │                     │
+│        ▼                      ▼                       ▼                     │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                       BACKEND API (Express)                         │   │
+│   │                                                                     │   │
+│   │   ┌────────────┐    ┌────────────┐    ┌────────────┐              │   │
+│   │   │   Auth     │    │  Process   │    │  Results   │              │   │
+│   │   │  Handler   │    │  Handler   │    │  Handler   │              │   │
+│   │   └─────┬──────┘    └──────┬─────┘    └─────┬──────┘              │   │
+│   │         │                  │                 │                      │   │
+│   └─────────┼──────────────────┼─────────────────┼──────────────────────┘   │
+│             │                  │                 │                          │
+│             ▼ (2a)             │                 ▼ (7a)                     │
+│   ┌─────────────────┐          │        ┌─────────────────┐                 │
+│   │                 │          │        │                 │                 │
+│   │   PostgreSQL    │◄─────────┼────────│   PostgreSQL    │                 │
+│   │   (User Data)   │          │        │   (Results)     │                 │
+│   │                 │          │        │                 │                 │
+│   └─────────────────┘          │        └─────────────────┘                 │
+│                                │                 ▲                          │
+│                                ▼ (4)             │ (6)                      │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │                      AI ENGINE (FastAPI + Python)                   │   │
+│   │                                                                     │   │
+│   │   ┌────────────────────────────────────────────────────────────┐   │   │
+│   │   │ (4a) Data Preprocessing                                     │   │   │
+│   │   │      • Data cleaning & normalization                        │   │   │
+│   │   │      • Feature extraction                                   │   │   │
+│   │   └──────────────────────────┬─────────────────────────────────┘   │   │
+│   │                              ▼                                      │   │
+│   │   ┌────────────────────────────────────────────────────────────┐   │   │
+│   │   │ (4b) Analysis Engine                                        │   │   │
+│   │   │      • Business health scoring                              │   │   │
+│   │   │      • Pattern detection (clustering)                       │   │   │
+│   │   │      • Issue classification                                 │   │   │
+│   │   └──────────────────────────┬─────────────────────────────────┘   │   │
+│   │                              ▼                                      │   │
+│   │   ┌────────────────────────────────────────────────────────────┐   │   │
+│   │   │ (5) Recommendation Generator                                │   │   │
+│   │   │      • Rule-based recommendations                           │   │   │
+│   │   │      • Priority scoring                                     │   │   │
+│   │   │      • (Optional) LLM summarization                         │   │   │
+│   │   └──────────────────────────┬─────────────────────────────────┘   │   │
+│   │                              │                                      │   │
+│   └──────────────────────────────┼──────────────────────────────────────┘   │
+│                                  │                                          │
+│                                  ▼ (6) Store Results                        │
+│                         ┌─────────────────┐                                 │
+│                         │   PostgreSQL    │                                 │
+│                         │   (Analysis &   │                                 │
+│                         │ Recommendations)│                                 │
+│                         └─────────────────┘                                 │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 Sequence Flow Detail
+
+| Step | Action | Source | Destination | Data |
+|------|--------|--------|-------------|------|
+| 1 | User Login/Register | User | Frontend | Credentials |
+| 2 | Auth Request | Frontend | Backend | JWT Token Request |
+| 2a | Verify/Create User | Backend | Database | User Data |
+| 3 | Submit Process Data | Frontend | Backend | Business Process Input |
+| 4 | Trigger Analysis | Backend | AI Engine | Structured Process Data |
+| 4a | Preprocess Data | AI Engine | AI Engine | Cleaned Features |
+| 4b | Run Analysis | AI Engine | AI Engine | Analysis Results |
+| 5 | Generate Recommendations | AI Engine | AI Engine | Prioritized Recommendations |
+| 6 | Store Results | AI Engine | Database | Analysis + Recommendations |
+| 7 | Fetch Results | Frontend | Backend | Result Request |
+| 7a | Retrieve Results | Backend | Database | Stored Analysis |
+| 8 | Display Results | Backend | Frontend | Formatted Results + Visualization Data |
+
+---
+
+## 4. KOMUNIKASI ANTAR LAYER
+
+### 4.1 Frontend ↔ Backend Communication
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│              FRONTEND ↔ BACKEND COMMUNICATION                  │
+├────────────────────────────────────────────────────────────────┤
+│                                                                │
+│   Protocol      :  HTTPS (REST API)                           │
+│   Data Format   :  JSON                                       │
+│   Authentication:  Bearer Token (JWT)                         │
+│                                                                │
+│   Request Flow:                                                │
+│   ┌──────────┐      POST /api/analysis         ┌──────────┐   │
+│   │          │ ─────────────────────────────► │          │   │
+│   │ Frontend │      Authorization: Bearer JWT  │ Backend  │   │
+│   │          │ ◄───────────────────────────── │          │   │
+│   └──────────┘      { status, data, message }  └──────────┘   │
+│                                                                │
+│   Response Format:                                             │
+│   {                                                            │
+│     "success": true,                                           │
+│     "data": { ... },                                           │
+│     "message": "Analysis completed",                           │
+│     "timestamp": "2024-01-15T10:30:00Z"                       │
+│   }                                                            │
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Backend ↔ AI Engine Communication
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│              BACKEND ↔ AI ENGINE COMMUNICATION                 │
+├────────────────────────────────────────────────────────────────┤
+│                                                                │
+│   Protocol      :  HTTP (Internal API)                        │
+│   Data Format   :  JSON                                       │
+│   Authentication:  API Key (Internal)                         │
+│                                                                │
+│   Request Flow:                                                │
+│   ┌──────────┐      POST /analyze              ┌──────────┐   │
+│   │          │ ─────────────────────────────► │          │   │
+│   │ Backend  │      X-API-Key: [internal_key]  │    AI    │   │
+│   │          │ ◄───────────────────────────── │  Engine  │   │
+│   └──────────┘      { analysis_result }        └──────────┘   │
+│                                                                │
+│   AI Engine Response:                                          │
+│   {                                                            │
+│     "health_score": 72,                                        │
+│     "categories": {                                            │
+│       "financial": { "score": 65, "issues": [...] },          │
+│       "operational": { "score": 78, "issues": [...] }         │
+│     },                                                         │
+│     "recommendations": [                                       │
+│       { "priority": 1, "action": "...", "impact": "high" }    │
+│     ]                                                          │
+│   }                                                            │
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 5. DEPLOYMENT ARCHITECTURE
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        DEPLOYMENT ARCHITECTURE                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│                              ┌─────────────┐                                │
+│                              │    USER     │                                │
+│                              │   Browser   │                                │
+│                              └──────┬──────┘                                │
+│                                     │                                       │
+│                                     ▼                                       │
+│                         ┌─────────────────────┐                            │
+│                         │     CLOUDFLARE      │                            │
+│                         │    (CDN + DNS)      │                            │
+│                         └──────────┬──────────┘                            │
+│                                    │                                        │
+│              ┌─────────────────────┴─────────────────────┐                 │
+│              ▼                                           ▼                  │
+│   ┌─────────────────────┐                    ┌─────────────────────┐       │
+│   │       VERCEL        │                    │   RAILWAY/RENDER    │       │
+│   │                     │                    │                     │       │
+│   │   ┌─────────────┐   │                    │   ┌─────────────┐   │       │
+│   │   │   Next.js   │   │    REST API        │   │   Express   │   │       │
+│   │   │  Frontend   │───┼──────────────────►│   │   Backend   │   │       │
+│   │   │             │   │                    │   │             │   │       │
+│   │   └─────────────┘   │                    │   └──────┬──────┘   │       │
+│   │                     │                    │          │          │       │
+│   └─────────────────────┘                    │          │          │       │
+│                                              │          ▼          │       │
+│                                              │   ┌─────────────┐   │       │
+│                                              │   │   FastAPI   │   │       │
+│                                              │   │  AI Engine  │   │       │
+│                                              │   └──────┬──────┘   │       │
+│                                              │          │          │       │
+│                                              └──────────┼──────────┘       │
+│                                                         │                   │
+│                                                         ▼                   │
+│                                              ┌─────────────────────┐       │
+│                                              │ RAILWAY PostgreSQL  │       │
+│                                              │    or SUPABASE      │       │
+│                                              │                     │       │
+│                                              │   ┌─────────────┐   │       │
+│                                              │   │ PostgreSQL  │   │       │
+│                                              │   │  Database   │   │       │
+│                                              │   └─────────────┘   │       │
+│                                              │                     │       │
+│                                              └─────────────────────┘       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 6. SECURITY ARCHITECTURE OVERVIEW
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                   SECURITY ARCHITECTURE                         │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Layer 1: Network Security                                    │
+│   ├── HTTPS everywhere (TLS 1.3)                              │
+│   ├── CDN protection (Cloudflare)                             │
+│   └── CORS configuration                                       │
+│                                                                 │
+│   Layer 2: Application Security                                │
+│   ├── JWT Authentication                                       │
+│   ├── Input validation (Zod schemas)                          │
+│   ├── Rate limiting                                            │
+│   └── SQL injection protection (Prisma parameterized queries) │
+│                                                                 │
+│   Layer 3: Data Security                                       │
+│   ├── Password hashing (bcrypt)                               │
+│   ├── Database encryption at rest                             │
+│   └── Sensitive data encryption                                │
+│                                                                 │
+│   Layer 4: Infrastructure Security                             │
+│   ├── Environment variables for secrets                        │
+│   ├── Principle of least privilege                            │
+│   └── Regular dependency updates                               │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 7. RINGKASAN TECHNOLOGY STACK
+
+| Layer | Technology | Version | Purpose |
+|-------|------------|---------|---------|
+| **Frontend** | Next.js | 14.x | React framework with SSR |
+| | TypeScript | 5.x | Type-safe JavaScript |
+| | Tailwind CSS | 3.x | Utility-first CSS |
+| | Zustand | 4.x | State management |
+| | Recharts | 2.x | Data visualization |
+| | Framer Motion | 10.x | Animations |
+| **Backend** | Node.js | 20 LTS | JavaScript runtime |
+| | Express.js | 4.x | Web framework |
+| | Prisma | 5.x | ORM |
+| | JWT | - | Authentication |
+| | Zod | 3.x | Validation |
+| **AI Engine** | Python | 3.11+ | AI/ML runtime |
+| | FastAPI | 0.100+ | API framework |
+| | scikit-learn | 1.x | ML algorithms |
+| | pandas | 2.x | Data processing |
+| | (Optional) Gemini API | - | LLM capabilities |
+| **Database** | PostgreSQL | 15.x | Primary database |
+| **Infrastructure** | Vercel | - | Frontend hosting |
+| | Railway/Render | - | Backend + AI hosting |
+
+---
+
+## KESIMPULAN PHASE 2
+
+Dokumen ini telah menyajikan desain arsitektur sistem yang komprehensif untuk BizFlow AI, mencakup:
+
+✅ **Arsitektur High-Level** dengan Modern Three-Tier + AI Processing Layer  
+✅ **Technology Stack** lengkap dengan alasan pemilihan untuk setiap teknologi  
+✅ **Diagram Alur Data** yang menjelaskan flow dari user hingga AI analysis  
+✅ **Komunikasi Antar Layer** dengan protokol dan format yang jelas  
+✅ **Deployment Architecture** yang production-ready  
+✅ **Security Architecture Overview** sebagai fondasi untuk Phase 7  
+
+Arsitektur ini dirancang untuk:
+- **Scalability**: Dapat menangani pertumbuhan pengguna
+- **Maintainability**: Separation of concerns yang jelas
+- **Performance**: Optimized untuk response time cepat
+- **Security**: Multi-layer security approach
+- **Developer Experience**: Modern tooling dan type-safety
+
+---
+
+> **⛔ AKHIR PHASE 2**
